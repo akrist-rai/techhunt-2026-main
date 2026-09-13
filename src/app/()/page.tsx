@@ -1,13 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { Label } from "@/components/ui/label_2";
 import { Input } from "@/components/ui/input_2";
+import { WindowFrame } from "@/components/ui/window-frame";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { signIn } from "@/actions/signin";
-import { BackgroundBeams } from "@/components/ui/background-beams";
 
-export default function SignupFormDemo() {
+export default function LandingPage() {
   const router = useRouter();
 
   const [countdown, setCountdown] = useState("");
@@ -39,79 +40,123 @@ export default function SignupFormDemo() {
   }, []);
 
   return (
-    <div className="w-screen h-screen bg-black">
-      <div className="max-w-md w-full z-10 bg-black mx-auto rounded-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:rounded-2xl p-4 md:p-8 border-input border-[1px] shadow-input bg-white dark:bg-black">
-        <h2 className="font-bold text-xl text-neutral-800 dark:text-neutral-200">
-          Welcome to TechHunt
-        </h2>
-        <p className="text-neutral-600 text-sm max-w-sm mt-2 dark:text-neutral-300">
-          Login with HackThePlot to start the TechHunt grind!
-        </p>
-
-        <form
-          className="my-8"
-          action={async (formData) => {
-            if (
-              process.env.NEXT_PUBLIC_LOCKUP_TIME &&
-              new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) < new Date()
-            ) {
-              const email = formData.get("email")?.toString();
-              const password = formData.get("password")?.toString();
-
-              if (!email || !password) {
-                return alert("Please enter email and password");
-              }
-
-              const response = await signIn(email, password);
-
-              if (response.error) {
-                return alert(response.message);
-              }
-
-              router.push("/questions");
-            } else {
-              alert("TechHunt has not started yet!");
-            }
-          }}
-        >
-          <LabelInputContainer className="mb-4">
-            <Label htmlFor="email">Email Address</Label>
-            <Input
-              id="email"
-              placeholder="hacktheplot@gmail.com"
-              name={"email"}
-              type="email"
-            />
-          </LabelInputContainer>
-          <LabelInputContainer className="mb-4">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              placeholder="••••••••"
-              name={"password"}
-              type="password"
-            />
-          </LabelInputContainer>
-
-          <button
-            className="bg-gradient-to-br relative group/btn from-black dark:from-zinc-900 dark:to-zinc-900 to-neutral-600 block dark:bg-zinc-800 w-full text-white rounded-md h-10 font-medium shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_var(--zinc-800)_inset,0px_-1px_0px_0px_var(--zinc-800)_inset]"
-            type="submit"
-          >
-            Log in &rarr;
-            <BottomGradient />
-          </button>
-
-          <div className="bg-gradient-to-r from-transparent via-neutral-300 dark:via-neutral-700 to-transparent my-8 h-[1px] w-full" />
-
-          {countdown && countdown !== "NOW" && <div className="flex flex-row  -my-3 -mb-10 text-zinc-400 justify-center">
-            Starting in:  
-            <div className="text-center font-mono text-md text-zinc-400 ml-2">
-              {countdown}
-            </div>
-          </div>}
-        </form>
+    <div className="relative min-h-screen w-full bg-hunt-canvas overflow-hidden flex flex-col">
+      {/* key-art backdrop — full-bleed, fixed behind everything else. No
+          scrim on top: bg.png's own hair/shadow regions are dark enough on
+          their own (matches ui.png, which doesn't darken the art either). */}
+      <div className="absolute inset-0">
+        <Image
+          src="/brand/hero.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "68% 30%" }}
+        />
       </div>
-      <BackgroundBeams className="pointer-events-none z-0" />
+
+      {/* top bar, floating directly over the art — wordmark left, "???" right,
+          mirroring the reference mock's nav rhythm. Decorative, not real nav:
+          this is a single-page site, there's nothing else to link to yet. */}
+      <header className="relative flex items-center justify-between px-6 md:px-12 py-6 md:py-8 max-w-7xl w-full mx-auto">
+        <span className="font-mono font-bold text-base md:text-lg tracking-[0.15em] uppercase text-hunt-foreground">
+          TechHunt <span className="text-hunt-accent">2026</span>
+        </span>
+        <span className="font-mono text-sm tracking-[0.2em] text-hunt-foreground">
+          ???
+        </span>
+      </header>
+
+      {/* the window — positioned right-of-center like the reference mock,
+          centered on narrow screens where there's no "corner" to anchor to */}
+      <main className="relative flex-1 flex items-center justify-center lg:justify-end px-6 lg:px-[8%] pb-20 lg:pb-0">
+        <div className="w-full max-w-sm">
+          <WindowFrame className="shadow-[0_2px_4px_rgba(0,0,0,0.2),0_20px_50px_rgba(0,0,0,0.45)]">
+            <div className="p-6 md:p-7">
+              <h1 className="font-mono font-extrabold text-2xl sm:text-3xl leading-[1.1] uppercase text-hunt-ink">
+                Find the 13 pieces of the truth
+                <sup className="text-hunt-accent-ink">*</sup>
+              </h1>
+              <p className="mt-3 text-sm text-hunt-ink-muted">
+                Detective noir. Thirteen chapters. One disappearance.
+              </p>
+
+              <form
+                className="mt-6"
+                action={async (formData) => {
+                  if (
+                    process.env.NEXT_PUBLIC_LOCKUP_TIME &&
+                    new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) < new Date()
+                  ) {
+                    const email = formData.get("email")?.toString();
+                    const password = formData.get("password")?.toString();
+
+                    if (!email || !password) {
+                      return alert("Please enter your email and password.");
+                    }
+
+                    const response = await signIn(email, password);
+
+                    if (response.error) {
+                      return alert(response.message);
+                    }
+
+                    router.push("/questions");
+                  } else {
+                    alert("TechHunt 2026 hasn't started yet.");
+                  }
+                }}
+              >
+                <LabelInputContainer className="mb-3">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input
+                    id="email"
+                    placeholder="you@techhunt2026.io"
+                    name={"email"}
+                    type="email"
+                  />
+                </LabelInputContainer>
+                <LabelInputContainer className="mb-5">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    placeholder="••••••••"
+                    name={"password"}
+                    type="password"
+                  />
+                </LabelInputContainer>
+
+                <button
+                  className="relative group/btn block w-full bg-hunt-ink hover:bg-black transition-colors text-hunt-foreground rounded-sm h-12 font-mono font-bold uppercase tracking-[0.2em] text-sm"
+                  type="submit"
+                >
+                  Enter
+                  <BottomGradient />
+                </button>
+
+                <div className="bg-hunt-border h-px w-full my-5" />
+
+                {countdown && countdown !== "NOW" && (
+                  <div className="flex flex-row justify-center text-hunt-ink-muted text-sm">
+                    Starting in:
+                    <div className="text-center font-mono text-sm text-hunt-ink ml-2">
+                      {countdown}
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+          </WindowFrame>
+        </div>
+      </main>
+
+      {/* bottom-left footnote, echoing the "*" on the headline above —
+          same device the reference mock uses (its own "*Troubled
+          expression" caption), real content instead of invented flavor text */}
+      <div className="relative px-6 md:px-12 pb-6 md:pb-8 font-mono text-xs text-hunt-foreground">
+        *case_no. 2026-0913
+      </div>
     </div>
   );
 }
@@ -119,8 +164,8 @@ export default function SignupFormDemo() {
 const BottomGradient = () => {
   return (
     <>
-      <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0" style={{background: 'linear-gradient(to right, transparent, var(--halloween-orange), transparent)'}} />
-      <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10" style={{background: 'linear-gradient(to right, transparent, var(--halloween-red), transparent)'}} />
+      <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0" style={{background: 'linear-gradient(to right, transparent, var(--hunt-accent-light), transparent)'}} />
+      <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10" style={{background: 'linear-gradient(to right, transparent, var(--hunt-accent-light), transparent)'}} />
     </>
   );
 };

@@ -11,16 +11,16 @@ import {
 } from "recharts";
 
 const colors = [
-  "var(--halloween-orange)",
-  "var(--halloween-orange-light)",
-  "var(--halloween-orange-dark)",
-  "var(--halloween-pumpkin-dark)",
-  "var(--halloween-pumpkin)",
-  "#FFA500",
-  "#FFB347",
-  "#FF8C69",
-  "#FF7F50",
-  "#FF6347",
+  "var(--hunt-accent)",
+  "var(--hunt-arc-1)",
+  "var(--hunt-arc-2)",
+  "var(--hunt-arc-3)",
+  "var(--hunt-arc-4)",
+  "var(--hunt-success)",
+  "var(--hunt-danger)",
+  "var(--hunt-accent-strong)",
+  "var(--hunt-accent-light)",
+  "#8a8a8a",
 ];
 
 const progression = (props: { chartData: any[] }) => {
@@ -35,10 +35,18 @@ const progression = (props: { chartData: any[] }) => {
   }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-gray-800 border border-gray-700 p-2 rounded">
-          <p className="text-green-400">{`Time: ${label}`}</p>
+        <div className="bg-white border border-hunt-border p-2 rounded shadow-sm">
+          <p className="text-hunt-success font-medium">{`Time: ${label}`}</p>
           {payload.map((entry, index) => (
-            <p key={index} style={{ color: entry.color }}>
+            // Swatch carries the series color (fine at any contrast, it's
+            // decorative); the text itself stays a fixed on-paper ink color
+            // since several palette entries (e.g. accent-light) are too
+            // pale to read as text on this white tooltip.
+            <p key={index} className="flex items-center gap-1.5 text-hunt-ink">
+              <span
+                className="inline-block h-2 w-2 rounded-full shrink-0"
+                style={{ backgroundColor: entry.color }}
+              />
               {`${entry.name}: ${entry.value}`}
             </p>
           ))}
@@ -54,9 +62,9 @@ const progression = (props: { chartData: any[] }) => {
         data={props.chartData}
         margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
       >
-        <CartesianGrid strokeDasharray="3 3" stroke="#444" />
-        <XAxis dataKey="time" stroke="#888" />
-        <YAxis stroke="#888" />
+        <CartesianGrid strokeDasharray="3 3" stroke="#e7e7e2" />
+        <XAxis dataKey="time" stroke="#6d6d6d" />
+        <YAxis stroke="#6d6d6d" />
         <Tooltip
           content={<CustomTooltip active={false} payload={[]} label={""} />}
         />

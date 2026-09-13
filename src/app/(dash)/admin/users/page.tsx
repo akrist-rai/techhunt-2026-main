@@ -4,6 +4,7 @@ import { signup } from "@/actions/signup";
 import { useState } from "react";
 import { FileUpload } from "@/components/ui/file-upload";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
+import { WindowFrame } from "@/components/ui/window-frame";
 import {
   Table,
   TableBody,
@@ -44,45 +45,53 @@ export default function Users() {
   };
 
   return (
-    <div className="min-h-screen h-screen w-screen overflow-auto bg-black rounded-md text-gray-200 p-8">
-      <FileUpload onChange={handleFileSelect} />
-      <div className="w-full flex flex-row justify-center mb-8">
-        <HoverBorderGradient
-          containerClassName="rounded-full"
-          as="button"
-          className="bg-black text-black dark:text-white flex items-center space-x-4 px-8 sm:w-full"
-          typeof="submit"
-        >
-          <span
-            className="w-full bg-black hover:bg-black text-sm text-white"
-            onClick={async (e) => {
-              const smth = await signup(users);
-              console.log(smth);
-            }}
+    <div className="w-full text-hunt-foreground p-6 md:p-8">
+      <h1 className="font-display font-extrabold text-3xl md:text-4xl text-hunt-foreground max-w-5xl mx-auto mb-6">
+        Manage Users
+      </h1>
+      {/* white "paper" window — FileUpload/Table below assume a light
+          backdrop (their default palette isn't theme-aware), so this
+          keeps them on one instead of the dark canvas directly. */}
+      <WindowFrame label="ADMIN.SYS" className="max-w-5xl mx-auto" bodyClassName="text-hunt-ink p-6 md:p-8">
+        <FileUpload onChange={handleFileSelect} />
+        <div className="w-full flex flex-row justify-center mb-8">
+          <HoverBorderGradient
+            containerClassName="rounded-full"
+            as="button"
+            className="bg-hunt-accent text-hunt-ink flex items-center space-x-4 px-8 sm:w-full"
+            type="submit"
           >
-            Create Users
-          </span>
-        </HoverBorderGradient>
-      </div>
-      {/* Create a table with the users array */}
-      {users.length > 0 && <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Username</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Password</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody className="h-full">
-          {users.map((user, idx) => (
-            <TableRow key={idx} className="mb-4">
-              <TableCell>{user.username}</TableCell>
-              <TableCell>{user.email}</TableCell>
-              <TableCell>{user.password}</TableCell>
+            <span
+              className="w-full text-sm text-hunt-ink"
+              onClick={async (e) => {
+                const smth = await signup(users);
+                console.log(smth);
+              }}
+            >
+              Create Users
+            </span>
+          </HoverBorderGradient>
+        </div>
+        {/* Create a table with the users array */}
+        {users.length > 0 && <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Username</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Password</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>}
+          </TableHeader>
+          <TableBody className="h-full">
+            {users.map((user, idx) => (
+              <TableRow key={idx} className="mb-4">
+                <TableCell>{user.username}</TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell>{user.password}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>}
+      </WindowFrame>
     </div>
   );
 }

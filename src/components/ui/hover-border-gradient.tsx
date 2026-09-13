@@ -49,7 +49,7 @@ export function HoverBorderGradient<
   };
 
   const highlight =
-    "radial-gradient(75% 181.15942028985506% at 50% 50%, #FF6B35 0%, rgba(255, 255, 255, 0) 100%)";
+    "radial-gradient(75% 181.15942028985506% at 50% 50%, #0847C4 0%, rgba(255, 255, 255, 0) 100%)";
 
   useEffect(() => {
     if (!hovered) {
@@ -68,14 +68,14 @@ export function HoverBorderGradient<
       }}
       onMouseLeave={() => setHovered(false)}
       className={cn(
-        "relative flex rounded-full border content-center bg-black/20 hover:bg-black/10 transition duration-500 dark:bg-white/ items-center flex-col flex-nowrap gap-10 h-min justify-center overflow-visible p-px decoration-clone w-fit",
+        "relative flex rounded-full border content-center bg-hunt-accent/20 hover:bg-hunt-accent/10 transition duration-500 items-center flex-col flex-nowrap gap-10 h-min justify-center overflow-visible p-px decoration-clone w-fit",
         containerClassName,
       )}
       {...(props as any)}
     >
       <div
         className={cn(
-          "w-auto text-white z-10 bg-black px-4 py-2 rounded-[inherit]",
+          "w-auto text-hunt-ink z-10 bg-hunt-accent px-4 py-2 rounded-[inherit]",
           className,
         )}
       >
@@ -99,7 +99,7 @@ export function HoverBorderGradient<
         }}
         transition={{ ease: "linear", duration: duration ?? 1 }}
       />
-      <div className="bg-black absolute z-1 flex-none inset-[2px] rounded-[100px]" />
+      <div className="bg-hunt-accent absolute z-1 flex-none inset-[2px] rounded-[100px]" />
     </Component>
   );
 }

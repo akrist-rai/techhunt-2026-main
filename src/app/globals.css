@@ -3,10 +3,11 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), Inter, Arial, Helvetica, sans-serif;
+  background-color: var(--hunt-canvas);
 }
 
-/* Custom animations for Rasputin page */
+/* Custom animations for Rasputin page + the hermes-style install/ssh copy box */
 @keyframes gradient-xy {
   0%,
   100% {
@@ -68,83 +69,81 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --background: 0 0% 99%;
+    --foreground: 0 0% 10%;
+    --card: 0 0% 97%;
+    --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 25 95% 53%;
-    --chart-2: 20 100% 50%;
-    --chart-3: 15 85% 45%;
-    --chart-4: 30 90% 60%;
-    --chart-5: 35 80% 55%;
+    --popover-foreground: 0 0% 10%;
+    --primary: 221 92% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 43%;
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 10%;
+    --destructive: 4 63% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 60 5% 90%;
+    --input: 60 5% 90%;
+    --ring: 221 92% 40%;
+    --chart-1: 45 100% 63%;
+    --chart-2: 21 100% 63%;
+    --chart-3: 149 32% 66%;
+    --chart-4: 240 100% 72%;
+    --chart-5: 221 92% 40%;
     --radius: 0.5rem;
-    
-    /* Halloween Theme Colors - Easy to toggle! */
-    /* To change theme, just update these variables: */
-    --halloween-orange: #FF6B35;
-    --halloween-orange-dark: #E55A2B;
-    --halloween-orange-light: #FF8C42;
-    --halloween-pumpkin: #FF8C00;
-    --halloween-pumpkin-dark: #FF7F00;
-    --halloween-red: #FF4444;
-    --halloween-red-dark: #CC3333;
-    --halloween-yellow: #FFD700;
-    --halloween-black: #1A1A1A;
-    --halloween-black-light: #2D2D2D;
-    
-    /* Halloween HSL values for gradients */
-    --halloween-orange-hsl: 15 100% 60%;
-    --halloween-red-hsl: 0 100% 60%;
-    --halloween-yellow-hsl: 51 100% 50%;
-    
-    /* 
-    Example: To switch to a Christmas theme, just change the above variables to:
-    --halloween-orange: #228B22; (green)
-    --halloween-red: #DC143C; (crimson)
-    --halloween-yellow: #FFD700; (gold)
-    And all components will automatically update!
+
+    /*
+      TechHunt 2026 theme colors — v2, re-themed off the "Anaya" key art
+      (bg.png: a dark, hand-drawn teal illustration with acid-green
+      "troubled face" motifs) and the retro-OS-window mock (ui.png) built
+      alongside it. Measured directly from bg.png's pixels rather than
+      guessed. Same "swap the variables" architecture the hermes-derived
+      v1 theme (and the "Halloween" theme before that) used — change these
+      to re-theme the site again.
+
+      This palette is deliberately two-toned, "paper on a dark desk":
+      --hunt-canvas* is the dark backdrop every page sits on; most content
+      still lives in white/cream card surfaces on top of it (bg-white is
+      used directly for those, not a variable, since it doubles as the
+      "window paper" look from ui.png). Because of that split, text comes
+      in two families that are NOT interchangeable:
+        --hunt-foreground / --hunt-muted   → text sitting directly on the
+          dark canvas (headlines, nav, labels on bg-hunt-canvas*).
+        --hunt-ink / --hunt-ink-muted       → text sitting on a white/cream
+          card (bg-white). Using the wrong one makes text unreadable
+          against its own background — check the surface before picking.
+      Every pair below was checked against WCAG AA on its real background.
     */
-  }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 25 95% 53%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 25 95% 53%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 25 95% 53%;
-    --chart-1: 25 95% 53%;
-    --chart-2: 20 100% 50%;
-    --chart-3: 15 85% 45%;
-    --chart-4: 30 90% 60%;
-    --chart-5: 35 80% 55%;
+    --hunt-canvas: #0b2429;
+    --hunt-canvas-raised: #113136;
+    --hunt-canvas-muted: #163a3f;
+    --hunt-border: #355955;
+    --hunt-foreground: #f2efe4;
+    --hunt-muted: #93aead;
+    --hunt-ink: #12201e;
+    --hunt-ink-muted: #5b6d69;
+    --hunt-accent: #6fce3f;
+    --hunt-accent-strong: #55a82f;
+    --hunt-accent-light: #a9e87e;
+    /* Darker accent for small text set on a white/cream card — plain
+       --hunt-accent is tuned to pop on the dark canvas and fails contrast
+       on paper (see question-no.tsx's "Points:" value, ssh-access-panel's
+       "copy" link). */
+    --hunt-accent-ink: #367321;
+    --hunt-success: #1c7a4d;
+    --hunt-danger: #ff6b52;
+    /* One accent chip per story "Act" grouping on the questions page —
+       Act IV intentionally uses the "odd" violet-blue chip since that act
+       is still an undesigned content gap; see story-todo-banner.tsx.
+       arc-4 doubles as on-canvas AND on-paper text (todo/incomplete
+       labels), so it's tuned to clear AA on both white and the canvas. */
+    --hunt-arc-1: #ffd54a;
+    --hunt-arc-2: #ff9152;
+    --hunt-arc-3: #7fd9b0;
+    --hunt-arc-4: #7373e6;
   }
 }
 
@@ -155,4 +154,19 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Retro-OS "window" chrome for the login card (see ui.png reference) — a
+   dithered title-bar strip behind the window label + decorative close box.
+   Scoped to a couple of classes rather than a component since it's only
+   used once; reuse it if another surface wants the same treatment. */
+.win-titlebar {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hunt-ink) 0,
+    var(--hunt-ink) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+  background-color: #dedad0;
 }

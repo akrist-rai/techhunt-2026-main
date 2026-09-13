@@ -159,7 +159,7 @@ export const FileUpload = ({
               <motion.div
                 variants={secondaryVariant}
                 className="absolute opacity-0 border border-dashed inset-0 z-30 bg-transparent flex items-center justify-center h-32 mt-4 w-full max-w-[8rem] mx-auto rounded-md"
-                style={{borderColor: 'var(--halloween-orange-light)'}}
+                style={{borderColor: 'var(--hunt-accent-light)'}}
               ></motion.div>
             )}
           </div>

@@ -20,7 +20,7 @@ async function updateUser(user: {
 
   if (!dbUser) {
     await db.insert(userTable).values(user);
-    await sendMail("HackThePlot", user.email, "Welcome to the TechHunt", htmlTemplate(user.username, user.email, raw_pass))
+    await sendMail("TechHunt 2026", user.email, "Welcome to the TechHunt", htmlTemplate(user.username, user.email, raw_pass))
   } else {
     await db.update(userTable).set(user).where(eq(userTable.email, user.email));
   }
@@ -81,8 +81,7 @@ const htmlTemplate = (teamName: string, email: string, password: string) => {
         <div style="max-width: 28rem; margin: 2rem auto;">
             <div style="background-color: #1e1e1e; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.3);">
                 <div style="display: flex; align-items: center; margin-bottom: 1rem;">
-                    <img src="https://i.imgur.com/XDemAsx.png" alt="cc" style="height: 30px; margin-right: 10px;">
-                    <h1 style="font-size: 1.25rem; font-weight: 600; color: #ffffff; margin: 0;">Hack The Plot</h1>
+                    <h1 style="font-size: 1.25rem; font-weight: 600; color: #ffffff; margin: 0;">TechHunt 2026</h1>
                 </div>
                 <div style="background-color: #2a2a2a; padding: 1rem; border-radius: 0.5rem;">
                     <p style="color: #e0e0e0; margin-bottom: 1rem;">Hola! Team ${teamName}👋 TechHunt here...</p>

@@ -55,19 +55,37 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
-        // Halloween theme colors using CSS variables
-        halloween: {
-          orange: "var(--halloween-orange)",
-          "orange-dark": "var(--halloween-orange-dark)",
-          "orange-light": "var(--halloween-orange-light)",
-          black: "var(--halloween-black)",
-          "black-light": "var(--halloween-black-light)",
-          pumpkin: "var(--halloween-pumpkin)",
-          "pumpkin-dark": "var(--halloween-pumpkin-dark)",
-          red: "var(--halloween-red)",
-          "red-dark": "var(--halloween-red-dark)",
-          yellow: "var(--halloween-yellow)",
+        // TechHunt 2026 theme colors (hermes-agent-derived light palette).
+        // Swap these to re-theme the whole site, same mechanism the old
+        // "halloween" theme used.
+        hunt: {
+          canvas: "var(--hunt-canvas)",
+          "canvas-raised": "var(--hunt-canvas-raised)",
+          "canvas-muted": "var(--hunt-canvas-muted)",
+          border: "var(--hunt-border)",
+          // text-on-dark-canvas
+          foreground: "var(--hunt-foreground)",
+          muted: "var(--hunt-muted)",
+          // text-on-white-card ("ink" — see globals.css comment on why
+          // these aren't interchangeable with foreground/muted above)
+          ink: "var(--hunt-ink)",
+          "ink-muted": "var(--hunt-ink-muted)",
+          accent: "var(--hunt-accent)",
+          "accent-strong": "var(--hunt-accent-strong)",
+          "accent-light": "var(--hunt-accent-light)",
+          "accent-ink": "var(--hunt-accent-ink)",
+          success: "var(--hunt-success)",
+          danger: "var(--hunt-danger)",
+          arc1: "var(--hunt-arc-1)",
+          arc2: "var(--hunt-arc-2)",
+          arc3: "var(--hunt-arc-3)",
+          arc4: "var(--hunt-arc-4)",
         },
+      },
+      fontFamily: {
+        display: ["var(--font-display)"],
+        sans: ["var(--font-body)"],
+        mono: ["var(--font-mono)"],
       },
       borderRadius: {
         lg: "var(--radius)",

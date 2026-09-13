@@ -107,10 +107,10 @@ export default function AudioPlayer({
           preload="metadata"
           className="hidden"
         />
-        <div className="flex items-center w-full max-w-[40rem] mx-auto space-x-4 border text-white p-2 px-4 rounded-full">
+        <div className="flex items-center w-full max-w-[40rem] mx-auto space-x-4 border border-hunt-border text-hunt-ink p-2 px-4 rounded-full">
           <Button
             onClick={handlePlayPause}
-            className="ext-white hover:text-gray-300"
+            className="text-hunt-ink hover:text-hunt-ink-muted"
             variant="ghost"
             size="icon"
           >

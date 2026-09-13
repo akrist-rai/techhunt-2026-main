@@ -1,5 +1,4 @@
 import Scoreboard from "@/components/scoreboard";
-import { BackgroundBeamsWithCollision } from "@/components/ui/background-beams-with-collision";
 import { db } from "@/drizzle";
 import { questionTable } from "@/drizzle/schema";
 import calculateScore from "@/functions/individualScore";
@@ -65,16 +64,14 @@ const ScoreboardPage = async () => {
     const inIn10 = teams.slice(0,10).some((team) => team.id === payload.id);
 
   return (
-    <BackgroundBeamsWithCollision>
-      <Scoreboard
-        teams={teams}
-        submissions={submissions}
-        questionsWithSubmissions={questionsWithSubmissions}
-        userid={payload.id}
-        inIn10={inIn10}
-        isAdmin={payload.role === "admin"}
-      />
-    </BackgroundBeamsWithCollision>
+    <Scoreboard
+      teams={teams}
+      submissions={submissions}
+      questionsWithSubmissions={questionsWithSubmissions}
+      userid={payload.id}
+      inIn10={inIn10}
+      isAdmin={payload.role === "admin"}
+    />
   );
 };
 

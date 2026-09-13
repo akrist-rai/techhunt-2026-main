@@ -9,7 +9,11 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-auto">
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
+      // Explicit ink color: both call sites render this inside a white
+      // card on the dark canvas, and without this it silently inherits
+      // the cream `text-hunt-foreground` set on that canvas wrapper —
+      // near-invisible body text on a white background.
+      className={cn("w-full caption-bottom text-sm text-hunt-ink", className)}
       {...props}
     />
   </div>

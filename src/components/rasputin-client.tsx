@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Clock, RefreshCw, Smartphone, Copy, Check } from "lucide-react";
+import { WindowFrame } from "@/components/ui/window-frame";
 
 interface OtpData {
   success: boolean;
@@ -84,59 +85,56 @@ export default function RasputinClient({
   if (error) {
     return (
       <div className="w-full max-w-sm mx-auto">
-        <div className="bg-[#111111] border border-red-500/20 rounded-3xl p-8 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-red-500/10 flex items-center justify-center">
-            <RefreshCw className="h-5 w-5 text-red-400" />
+        <WindowFrame label="RASPUTIN.ERR" bodyClassName="p-8 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-hunt-danger/10 flex items-center justify-center">
+            <RefreshCw className="h-5 w-5 text-hunt-danger" />
           </div>
-          <h3 className="text-white font-medium mb-2">Connection Error</h3>
-          <p className="text-gray-400 text-sm mb-6">{error}</p>
+          <h3 className="text-hunt-ink font-medium mb-2">Connection Error</h3>
+          <p className="text-hunt-ink-muted text-sm mb-6">{error}</p>
           <button
             onClick={refreshPage}
-            className="w-full py-3 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-medium transition-colors"
+            className="w-full py-3 bg-hunt-ink hover:bg-black text-hunt-foreground rounded-sm font-mono font-bold uppercase tracking-wide text-sm transition-colors"
           >
             Try Again
           </button>
-        </div>
+        </WindowFrame>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-sm mx-auto space-y-8">
-      {/* Header */}
-      <div className="text-center space-y-3">
-        <h1 className="text-4xl font-semibold text-white">Rasputin</h1>
-        <p className="text-gray-400 text-sm">
-          Your temporary verification code
-        </p>
-      </div>
+    <div className="w-full max-w-sm mx-auto">
+      <WindowFrame label="RASPUTIN.SYS" bodyClassName="p-8">
+        {/* Header */}
+        <div className="text-center space-y-1 mb-6">
+          <h1 className="text-2xl font-display font-bold text-hunt-ink">Rasputin</h1>
+          <p className="text-hunt-ink-muted text-sm">
+            Your temporary verification code
+          </p>
+        </div>
 
-      {/* Main Container */}
-      <div className="bg-[#111111] border border-gray-800/50 rounded-3xl p-8">
         {/* OTP Display */}
         <div className="text-center space-y-6">
-          {/* OTP Code */}
           <div className="relative">
-            <div className="flex justify-center gap-3 mb-4">
+            <div className="flex justify-center gap-2 mb-4">
               {(otpData?.otp ?? "000000").split("").map((digit, index) => (
                 <div
                   key={index}
-                  className="w-12 h-14 bg-[#1a1a1a] border border-gray-700/50 rounded-xl flex items-center justify-center text-xl font-mono text-white"
+                  className="w-10 h-12 bg-hunt-canvas-muted/5 border-2 border-hunt-ink rounded-sm flex items-center justify-center text-lg font-mono font-bold text-hunt-ink"
                 >
                   {digit}
                 </div>
               ))}
             </div>
 
-            {/* Copy Button */}
             <button
               onClick={copyOtp}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm text-hunt-ink-muted hover:text-hunt-ink transition-colors"
             >
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 text-green-400" />
-                  <span className="text-green-400">Copied!</span>
+                  <Check className="h-4 w-4 text-hunt-success" />
+                  <span className="text-hunt-success">Copied!</span>
                 </>
               ) : (
                 <>
@@ -149,26 +147,25 @@ export default function RasputinClient({
 
           {/* Timer Section */}
           <div className="space-y-4">
-            {/* Progress Bar */}
-            <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-hunt-border/40 rounded-full overflow-hidden">
               <div
                 className="h-full transition-all duration-1000 rounded-full"
                 style={{
-                  background: timeRemaining <= 30 
-                    ? 'linear-gradient(to right, var(--halloween-red), #FF69B4)' 
-                    : 'linear-gradient(to right, var(--halloween-orange), var(--halloween-red))',
-                  width: `${100 - getProgressPercentage()}%`
+                  background:
+                    timeRemaining <= 30
+                      ? "linear-gradient(to right, var(--hunt-danger), #FF69B4)"
+                      : "linear-gradient(to right, var(--hunt-accent), var(--hunt-danger))",
+                  width: `${100 - getProgressPercentage()}%`,
                 }}
               />
             </div>
 
-            {/* Timer Text */}
             <div className="flex items-center justify-center gap-2">
-              <Clock className="h-4 w-4 text-gray-500" />
-              <span className="text-sm text-gray-400">Expires in</span>
+              <Clock className="h-4 w-4 text-hunt-ink-muted" />
+              <span className="text-sm text-hunt-ink-muted">Expires in</span>
               <span
                 className={`font-mono text-sm font-medium ${
-                  timeRemaining <= 30 ? "text-red-400" : "text-white"
+                  timeRemaining <= 30 ? "text-hunt-danger" : "text-hunt-ink"
                 }`}
               >
                 {formatTime(timeRemaining)}
@@ -176,29 +173,29 @@ export default function RasputinClient({
             </div>
           </div>
 
-          {/* Refresh Button */}
           <button
             onClick={refreshPage}
-            className="w-full py-3.5 bg-[#1a1a1a] hover:bg-[#222222] border border-gray-700/50 text-gray-300 hover:text-white rounded-2xl font-medium transition-all duration-200 flex items-center justify-center gap-2"
+            className="w-full py-3 border-2 border-hunt-ink text-hunt-ink hover:bg-hunt-ink hover:text-hunt-foreground rounded-sm font-mono font-bold uppercase tracking-wide text-sm transition-colors flex items-center justify-center gap-2"
           >
             <RefreshCw className="h-4 w-4" />
             Refresh
           </button>
         </div>
-      </div>
 
-      {/* Footer */}
-      <div className="text-center">
-        <p className="text-gray-500 text-sm">
-          Don't have the app?{" "}
-          <a
-            href="#"
-            className="text-blue-400 hover:text-blue-300 transition-colors font-medium"
-          >
-            Download here
-          </a>
-        </p>
-      </div>
+        {/* Footer */}
+        <div className="text-center mt-6 pt-6 border-t border-hunt-border">
+          <p className="text-hunt-ink-muted text-sm inline-flex items-center gap-1.5">
+            <Smartphone className="h-3.5 w-3.5" />
+            Don&apos;t have the app?{" "}
+            <a
+              href="#"
+              className="text-hunt-accent-ink hover:text-hunt-ink transition-colors font-medium"
+            >
+              Download here
+            </a>
+          </p>
+        </div>
+      </WindowFrame>
     </div>
   );
 }

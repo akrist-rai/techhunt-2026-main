@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -15,8 +16,11 @@ export const userTable = pgTable("users", {
   username: text("username").notNull(),
   email: text("email").unique().notNull(),
   password: text("password").notNull(),
+  // Starts at 1, not 0: chapter 0 is an ungated prologue (Anaya's intro
+  // audio clip, no flag/puzzle of its own — see content.ts), so every new
+  // account can immediately attempt chapter 1, the first real challenge.
   progress: bigint("progress", { mode: "number" })
-    .default(0)
+    .default(1)
     .references(() => questionTable.no)
     .notNull(),
   role: text("role", { enum: ["participant", "admin"] })
@@ -43,7 +47,13 @@ export const questionTable = pgTable("questions", {
   no: bigint("no", { mode: "number" }).unique().notNull(),
   title: text("title").notNull(),
   question: text("question"),
-  flag: text("flag").unique().notNull(),
+  // Nullable on purpose: a handful of story chapters (8, and the still-
+  // unwritten finale) genuinely have no designed challenge yet. NULL is
+  // the honest representation — flagSubmit.ts's `question.flag !== flag`
+  // check already rejects any submission against a null flag for free,
+  // and story-todo-banner.tsx uses `!question.flag` to surface the gap
+  // in the UI instead of inventing a placeholder answer.
+  flag: text("flag").unique(),
   score: bigint("score", { mode: "number" }).notNull(),
 }).enableRLS();
 
@@ -207,5 +217,34 @@ export const scanRelations = relations(scanTable, ({ one }) => ({
   question: one(questionTable, {
     fields: [scanTable.question_id],
     references: [questionTable.id],
+  }),
+}));
+
+// Pwnable.kr-style SSH shell access: one isolated Docker container per team,
+// running its own sshd, holding that chapter's challenge binary + flag file.
+// See docker/techhunt-shell/ and src/actions/sshProvision.ts.
+export const sshAccessTable = pgTable("ssh_access", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  user_id: uuid("user_id")
+    .references(() => userTable.id, { onDelete: "cascade" })
+    .notNull()
+    .unique(),
+  host: text("host").notNull(),
+  port: integer("port").notNull(),
+  username: text("username").notNull(),
+  password: text("password").notNull(), // encrypted at rest, see functions/sshCrypto.ts
+  container_id: text("container_id").notNull(),
+  status: text("status", {
+    enum: ["provisioning", "running", "stopped", "error"],
+  })
+    .default("provisioning")
+    .notNull(),
+  created_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+}).enableRLS();
+
+export const sshAccessRelations = relations(sshAccessTable, ({ one }) => ({
+  user: one(userTable, {
+    fields: [sshAccessTable.user_id],
+    references: [userTable.id],
   }),
 }));

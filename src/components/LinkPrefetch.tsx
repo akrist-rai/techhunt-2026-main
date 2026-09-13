@@ -18,9 +18,9 @@ const LinkPrefetch = (props: { questionNumber: number; }) => {
             <HoverBorderGradient
               containerClassName="rounded-full"
               as="button"
-              className="bg-black text-black dark:text-white flex items-center space-x-4 px-8 sm:w-full"
+              className="bg-hunt-accent text-hunt-ink flex items-center space-x-4 px-8 sm:w-full"
             >
-              <span className="w-full bg-black hover:bg-black text-white">
+              <span className="w-full text-hunt-ink">
                 Attempt
               </span>
             </HoverBorderGradient>
