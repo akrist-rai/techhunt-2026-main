@@ -13,31 +13,51 @@ jobs:
     # GitHub's IP ranges is needed. Register the runner under the same
     # `techhunt` service account before this workflow is merged/first run.
     runs-on: self-hosted
+    # Do not allow two pushes to update the live working tree concurrently.
+    concurrency:
+      group: techhunt-production
+      cancel-in-progress: false
+    env:
+      DEPLOY_DIR: /opt/techhunt/techhunt-2026-main
     steps:
-      - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
-          cache: "npm"
 
-      - run: npm ci
-      - run: npm run build
-
-      # output: "standalone" (next.config.ts) doesn't copy these — done
-      # manually every deploy, or CSS/images/downloadable assets 404 in
-      # prod while `npm run dev` looks completely fine.
-      - name: Copy static assets into the standalone build
+      # The runner's Actions checkout is temporary and is NOT the directory
+      # systemd serves. Update the actual service working tree first; building
+      # an Actions checkout and merely restarting systemd would redeploy the
+      # previous build.
+      - name: Update the live working tree
+        shell: bash
         run: |
+          git -C "$DEPLOY_DIR" fetch --quiet origin main
+          git -C "$DEPLOY_DIR" checkout --quiet main
+          git -C "$DEPLOY_DIR" pull --ff-only --quiet origin main
+
+      # .env.production is intentionally outside git and is owned by
+      # root:techhunt. Export it for both Drizzle (which is a CLI process)
+      # and Next's build, particularly NEXT_PUBLIC_LOCKUP_TIME which is
+      # compiled into the client bundle.
+      - name: Install, build, and migrate
+        shell: bash
+        working-directory: /opt/techhunt/techhunt-2026-main
+        run: |
+          set -a
+          . ./.env.production
+          set +a
+          npm ci
+          npm run build
+
+          # output: "standalone" does not copy these, so without this step
+          # production CSS/images/downloadable assets would 404.
           cp -r public .next/standalone/
           mkdir -p .next/standalone/.next
           cp -r .next/static .next/standalone/.next/
 
-      # Runs the committed SQL under src/drizzle/migrations/ (generated via
-      # `npx drizzle-kit generate`) — non-interactive, unlike `drizzle-kit
-      # push`, which prompts on ambiguous diffs and has no audit trail.
-      - name: Run database migrations
-        run: npx drizzle-kit migrate
+          # Runs committed SQL only; unlike `drizzle-kit push`, this is
+          # non-interactive and has an audit trail.
+          npx drizzle-kit migrate
 
       - name: Restart the app
         run: sudo systemctl restart techhunt-web

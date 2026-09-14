@@ -18,6 +18,14 @@ const SIGNIN_WINDOW_MS = 5 * 60 * 1000;
 
 export async function signIn(email: string, password: string) {
   try {
+    if (!process.env.AUTH_SECRET) {
+      // A JWT cannot be signed without this. Returning a useful error here
+      // keeps a missing deployment setting from looking like a failed click.
+      return Errors.Unsuccessful(
+        "Sign-in is unavailable: AUTH_SECRET has not been configured.",
+      );
+    }
+
     const { allowed, retryAfterMs } = rateLimit(
       `signin:${email.trim().toLowerCase()}`,
       SIGNIN_LIMIT,

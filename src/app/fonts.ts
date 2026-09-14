@@ -1,22 +1,20 @@
-import { Big_Shoulders, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-// TechHunt 2026 type system — closest-feeling open substitutes for
-// hermes-agent's own licensed webfonts (Rules / Sigurd / AeonikFonoProTRIAL),
-// matched by role rather than literally reused (those are Nous Research's
-// own font files, not available for reuse).
-export const fontDisplay = Big_Shoulders({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+// Fonts are bundled with the application so production builds do not depend
+// on Google Fonts being reachable. This is essential for reproducible CI/CD
+// and event-day recovery on a restricted network.
+export const fontDisplay = localFont({
+  src: "./fonts/GeistVF.woff",
   variable: "--font-display",
 });
 
-export const fontBody = Inter({
-  subsets: ["latin"],
+export const fontBody = localFont({
+  src: "./fonts/GeistVF.woff",
   variable: "--font-body",
 });
 
-export const fontMono = JetBrains_Mono({
-  subsets: ["latin"],
+export const fontMono = localFont({
+  src: "./fonts/GeistMonoVF.woff",
   variable: "--font-mono",
 });
 

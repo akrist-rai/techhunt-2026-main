@@ -119,7 +119,10 @@ In the Oracle Cloud console: **Compute → Instances → Create Instance**.
 - **Shape**: `VM.Standard.A1.Flex` (Ampere ARM) — set **4 OCPUs** and
   **24 GB memory** (the full Always Free Ampere allocation in one
   instance, simplest to operate as one machine).
-- **Image**: Canonical Ubuntu 22.04 (aarch64/ARM64 — matches the A1 shape).
+- **Image**: Canonical Ubuntu 24.04 (aarch64/ARM64 — matches the A1 shape).
+  This runbook uses Ubuntu 24.04 because its supported PostgreSQL package is
+  16. Do not use the unmodified Ubuntu 22.04 package repositories with the
+  PostgreSQL-16-specific paths later in this document.
 - **Boot volume**: use the generous default Always Free allowance; no need
   to shrink it.
 - Add your SSH public key at creation (paste it in, don't skip this step).
@@ -244,14 +247,6 @@ sudo chmod 0440 /etc/sudoers.d/techhunt
 sudo visudo -c   # MUST print "parsed OK" for both files before continuing
 ```
 
-**Build the challenge image** (once — the flag/binary are baked in at
-build time):
-
-```bash
-cd /opt/techhunt/techhunt-2026-main   # after step 11 clones the repo here
-docker build -t techhunt-shell docker/techhunt-shell
-```
-
 ## 10. Install Caddy
 
 ```bash
@@ -312,6 +307,11 @@ sudo chown root:techhunt /opt/techhunt/techhunt-2026-main/.env.production
 sudo chmod 640 /opt/techhunt/techhunt-2026-main/.env.production
 ```
 
+Keep the deployment checkout on `main` and do not make local tracked-file
+edits in it. The CD workflow deliberately uses `git pull --ff-only`: it
+will stop rather than overwrite an unexpected local edit to the live source
+tree.
+
 ## 12. Register the self-hosted GitHub Actions runner
 
 In your GitHub repo: **Settings → Actions → Runners → New self-hosted
@@ -332,22 +332,53 @@ sudo ./svc.sh start
 Confirm the runner shows **Idle** in the repo's Settings → Actions →
 Runners page before merging anything that touches
 [.github/workflows/cd.yml](../.github/workflows/cd.yml) to `main` — a push
-against a runner that isn't there yet just hangs.
+against a runner that isn't there yet just hangs. The workflow builds in
+`/opt/techhunt/techhunt-2026-main`, the exact directory used by systemd;
+the Actions checkout is not used as the deploy artifact. The clone in that
+directory must therefore be able to fetch `origin` as the `techhunt` user.
+For a private GitHub repository, add a read-only deploy key to that user or
+use another non-interactive, read-only Git credential before enabling CD.
 
-## 13. First build, migration, and seed — done by hand once
+## 13. First build, migration, SSH image, and seed — done by hand once
 
 Do this manually before trusting it to CI/CD, to prove the whole chain
 works:
 
 ```bash
 cd /opt/techhunt/techhunt-2026-main
-sudo -u techhunt npm run build
-sudo -u techhunt cp -r public .next/standalone/
-sudo -u techhunt mkdir -p .next/standalone/.next
-sudo -u techhunt cp -r .next/static .next/standalone/.next/
-
-sudo -u techhunt npx drizzle-kit migrate
+sudo -u techhunt bash -lc '
+  set -a
+  . ./.env.production
+  set +a
+  npm ci
+  npm run build
+  cp -r public .next/standalone/
+  mkdir -p .next/standalone/.next
+  cp -r .next/static .next/standalone/.next/
+  npx drizzle-kit migrate
+'
 ```
+
+The explicit environment load is required for `drizzle-kit migrate`:
+Drizzle is a separate CLI process and does not receive systemd's
+`EnvironmentFile`. It also guarantees that build-time public variables,
+including `NEXT_PUBLIC_LOCKUP_TIME`, match the production configuration.
+
+Build the SSH challenge image now that the repository exists. It is
+intentionally a separate, privileged operator step: the web service is only
+allowed to create, stop, and remove tightly constrained containers, not to
+build arbitrary Docker images.
+
+```bash
+cd /opt/techhunt/techhunt-2026-main
+sudo docker build -t techhunt-shell docker/techhunt-shell
+```
+
+Run that command again before deploying any change under
+`docker/techhunt-shell/`. Existing team containers keep their old image;
+have teams reset their SSH access only if the challenge update is intended
+to affect them. For a live event, avoid changing this image unless there is
+a genuine challenge-breaking issue.
 
 Install the systemd units:
 

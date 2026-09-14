@@ -12,6 +12,8 @@ export default function LandingPage() {
   const router = useRouter();
 
   const [countdown, setCountdown] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const targetDate: number = parseInt(
     process.env.NEXT_PUBLIC_LOCKUP_TIME || "0",
   );
@@ -37,7 +39,7 @@ export default function LandingPage() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [targetDate]);
 
   return (
     <div className="relative min-h-screen w-full bg-hunt-canvas overflow-hidden flex flex-col">
@@ -84,28 +86,32 @@ export default function LandingPage() {
 
               <form
                 className="mt-6"
+                noValidate
                 action={async (formData) => {
-                  if (
-                    process.env.NEXT_PUBLIC_LOCKUP_TIME &&
-                    new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) <
-                      new Date()
-                  ) {
+                  setLoginError("");
+                  setIsSubmitting(true);
+
+                  try {
                     const email = formData.get("email")?.toString();
                     const password = formData.get("password")?.toString();
 
                     if (!email || !password) {
-                      return alert("Please enter your email and password.");
+                      setLoginError("Please enter your email and password.");
+                      return;
                     }
 
                     const response = await signIn(email, password);
 
                     if (response.error) {
-                      return alert(response.message);
+                      setLoginError(response.message);
+                      return;
                     }
 
                     router.push("/questions");
-                  } else {
-                    alert("TechHunt 2026 hasn't started yet.");
+                  } catch {
+                    setLoginError("Unable to sign in. Please try again.");
+                  } finally {
+                    setIsSubmitting(false);
                   }
                 }}
               >
@@ -131,10 +137,21 @@ export default function LandingPage() {
                 <button
                   className="relative group/btn block w-full bg-hunt-ink hover:bg-black transition-colors text-hunt-foreground rounded-sm h-12 font-mono font-bold uppercase tracking-[0.2em] text-sm"
                   type="submit"
+                  disabled={isSubmitting}
                 >
-                  Enter
+                  {isSubmitting ? "Entering..." : "Enter"}
                   <BottomGradient />
                 </button>
+
+                {loginError && (
+                  <p
+                    className="mt-3 text-sm text-red-700"
+                    role="alert"
+                    aria-live="polite"
+                  >
+                    {loginError}
+                  </p>
+                )}
 
                 <div className="bg-hunt-border h-px w-full my-5" />
 
