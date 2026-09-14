@@ -1,9 +1,10 @@
 export class Errors {
-  static DBError(e: unknown) {
+  static DBError() {
     return {
-      message: "Database Error",
+      // Never serialize driver errors to a client. They can include SQL,
+      // connection details, and internal schema information.
+      message: "A server error occurred. Please try again later.",
       error: true,
-      data: e,
     };
   }
 

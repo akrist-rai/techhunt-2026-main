@@ -2,25 +2,27 @@ import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 import { Payload } from "@/types/Payload";
 
-// Verifies the session cookie's signature and expiry — not just its
-// presence. Without this, an expired or tampered JWT used to sail through
-// middleware and only fail later when auth() throws inside a server
-// component/action, with no error.tsx to catch it: a raw crash instead of a
-// clean redirect to login.
+// Verify the session at the request boundary so expired or tampered tokens
+// receive a clean redirect rather than reaching a server component/action.
 async function verifySession(req: NextRequest): Promise<Payload | null> {
   const token = req.cookies.get("access_token")?.value;
   if (!token) return null;
 
   try {
-    const secret = new TextEncoder().encode(process.env.AUTH_SECRET);
-    const { payload } = await jwtVerify<Payload>(token, secret);
+    const secret = process.env.AUTH_SECRET;
+    if (!secret || secret.length < 32) return null;
+    const { payload } = await jwtVerify<Payload & { tokenUse?: string }>(
+      token,
+      new TextEncoder().encode(secret),
+    );
+    if (payload.tokenUse === "certificate") return null;
     return payload;
   } catch {
     return null;
   }
 }
 
-export default async function middleware(req: NextRequest) {
+export default async function proxy(req: NextRequest) {
   const hadCookie = !!req.cookies.get("access_token");
   const payload = await verifySession(req);
   const isAuthed = !!payload;
@@ -34,8 +36,6 @@ export default async function middleware(req: NextRequest) {
     const res = NextResponse.redirect(
       new URL("/", req.nextUrl.origin).toString(),
     );
-    // The cookie was present but invalid/expired — clear it so the client
-    // isn't stuck resending a dead token on every request.
     if (hadCookie) res.cookies.delete("access_token");
     return res;
   }
@@ -46,9 +46,6 @@ export default async function middleware(req: NextRequest) {
     );
   }
 
-  // Belt-and-suspenders alongside the server-side role check on the admin
-  // pages themselves: a non-admin who's simply authenticated shouldn't even
-  // reach the admin UI.
   if (
     isAuthed &&
     req.nextUrl.pathname.startsWith("/admin") &&

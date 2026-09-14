@@ -1,6 +1,7 @@
 import { WindowFrame } from "@/components/ui/window-frame";
 import { jwtVerify } from "jose";
 import { Trophy } from "lucide-react";
+import { getAuthSecret } from "@/functions/auth";
 
 interface CertificatePayload {
   id: string;
@@ -19,9 +20,12 @@ export default async function Certificate({
 }) {
   try {
     const certID = (await params).id;
-    const secret = new TextEncoder().encode(process.env.AUTH_SECRET);
+    const secret = getAuthSecret();
     const { payload: certPayload }: { payload: CertificatePayload } =
-      await jwtVerify(certID, secret);
+      await jwtVerify(certID, secret, {
+        issuer: "techhunt-2026",
+        audience: "certificate",
+      });
 
     if (
       cacheInvalidation.includes(

@@ -50,12 +50,14 @@ export default function TopNav({ user }: { user: Payload }) {
         })}
       </nav>
 
-      <Link
-        href="/logout"
-        className="shrink-0 font-mono text-sm tracking-[0.2em] uppercase text-hunt-foreground hover:text-hunt-danger transition-colors"
-      >
-        Logout
-      </Link>
+      <form action="/logout" method="post">
+        <button
+          type="submit"
+          className="shrink-0 font-mono text-sm tracking-[0.2em] uppercase text-hunt-foreground hover:text-hunt-danger transition-colors"
+        >
+          Logout
+        </button>
+      </form>
     </header>
   );
 }

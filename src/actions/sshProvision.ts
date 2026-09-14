@@ -16,7 +16,7 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { db } from "@/drizzle";
 import { eq } from "drizzle-orm";
-import { sshAccessTable } from "@/drizzle/schema";
+import { sshAccessTable, userTable } from "@/drizzle/schema";
 import { auth } from "@/functions/auth";
 import { Errors } from "@/classes/Errors";
 import { DateTime } from "luxon";
@@ -30,6 +30,7 @@ const IMAGE = "techhunt-shell";
 const PORT_RANGE_START = 22000;
 const PORT_RANGE_END = 22999;
 const SSH_HOST = process.env.SSH_HOST || "localhost";
+const SSH_CHAPTER = 9;
 
 async function isPortFree(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -50,6 +51,17 @@ async function findFreePort(): Promise<number> {
 export async function getOrProvisionSshAccess() {
   try {
     const payload = await auth();
+
+    // Server actions are callable independently of their rendered UI. Do
+    // not let a participant create a Docker-backed challenge box before
+    // they have legitimately reached chapter 9.
+    const user = await db.query.userTable.findFirst({
+      where: eq(userTable.id, payload.id),
+      columns: { progress: true },
+    });
+    if (!user || user.progress < SSH_CHAPTER) {
+      return Errors.AuthError("Reach chapter 9 before provisioning SSH access.");
+    }
 
     const existing = await db.query.sshAccessTable.findFirst({
       where: eq(sshAccessTable.user_id, payload.id),
@@ -142,7 +154,8 @@ export async function getOrProvisionSshAccess() {
 
     return { error: false, host: SSH_HOST, port, username: "player", password };
   } catch (e) {
-    return Errors.DBError(e);
+    console.error("SSH provisioning failed", e);
+    return Errors.DBError();
   }
 }
 
@@ -165,6 +178,7 @@ export async function resetSshAccess() {
     }
     return await getOrProvisionSshAccess();
   } catch (e) {
-    return Errors.DBError(e);
+    console.error("SSH reset failed", e);
+    return Errors.DBError();
   }
 }

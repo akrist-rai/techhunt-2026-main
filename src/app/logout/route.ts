@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
     (await cookies()).delete("access_token");
     return NextResponse.redirect(new URL("/", req.nextUrl.origin).toString());

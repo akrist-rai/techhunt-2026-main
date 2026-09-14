@@ -6,6 +6,7 @@ import { otpTable } from "@/drizzle/schema";
 import { Errors } from "@/classes/Errors";
 import { auth } from "@/functions/auth";
 import { rateLimit } from "@/functions/rateLimit";
+import { randomInt } from "crypto";
 
 const OTP_LIMIT = 10;
 const OTP_WINDOW_MS = 30 * 1000;
@@ -55,7 +56,7 @@ export async function getOtp() {
 
     // Ensure OTP is unique
     while (!isUnique) {
-      newOtp = Math.floor(100000 + Math.random() * 900000)
+      newOtp = randomInt(100000, 1000000)
         .toString()
         .padStart(6, "0");
 
@@ -99,6 +100,6 @@ export async function getOtp() {
     }
 
     console.log(error);
-    return Errors.DBError("Failed to generate OTP");
+    return Errors.DBError();
   }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { WindowFrame } from "@/components/ui/window-frame";
 
 // Route-group error boundary for everything behind auth (/questions,
@@ -29,12 +28,14 @@ export default function Error({
           >
             Try again
           </button>
-          <Link
-            href="/logout"
-            className="text-xs font-mono text-hunt-ink-muted hover:text-hunt-ink transition-colors underline"
-          >
-            Or log out and back in
-          </Link>
+          <form action="/logout" method="post">
+            <button
+              type="submit"
+              className="text-xs font-mono text-hunt-ink-muted hover:text-hunt-ink transition-colors underline"
+            >
+              Or log out and back in
+            </button>
+          </form>
         </div>
       </WindowFrame>
     </div>

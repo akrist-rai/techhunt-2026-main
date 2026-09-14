@@ -26,8 +26,17 @@ export async function signIn(email: string, password: string) {
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    if (
+      normalizedEmail.length > 254 ||
+      password.length > 128 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+    ) {
+      return Errors.Unsuccessful("Incorrect email or password");
+    }
+
     const { allowed, retryAfterMs } = rateLimit(
-      `signin:${email.trim().toLowerCase()}`,
+      `signin:${normalizedEmail}`,
       SIGNIN_LIMIT,
       SIGNIN_WINDOW_MS,
     );
@@ -42,17 +51,17 @@ export async function signIn(email: string, password: string) {
       new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) < new Date()
     ) {
       const user = await db.query.userTable.findFirst({
-        where: eq(userTable.email, email),
+        where: eq(userTable.email, normalizedEmail),
       });
 
       if (!user) {
-        return Errors.NotFound("User not found");
+        return Errors.Unsuccessful("Incorrect email or password");
       }
 
       const match = await bcrypt.compare(password, user.password);
 
       if (!match) {
-        return Errors.Unsuccessful("Incorrect password");
+        return Errors.Unsuccessful("Incorrect email or password");
       }
 
       const payload = {
@@ -83,6 +92,7 @@ export async function signIn(email: string, password: string) {
       return Errors.Unsuccessful("Sign in is locked");
     }
   } catch (e) {
-    return Errors.DBError(e);
+    console.error("Sign-in failed", e);
+    return Errors.DBError();
   }
 }
