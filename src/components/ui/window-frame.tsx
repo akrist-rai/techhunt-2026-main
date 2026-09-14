@@ -20,7 +20,7 @@ export function WindowFrame({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-sm border-2 border-hunt-ink bg-white overflow-hidden",
+        "flex flex-col rounded-sm border-2 border-hunt-ink bg-white overflow-hidden shadow-[0_2px_0_rgba(255,255,255,0.3)_inset,0_14px_36px_rgba(0,0,0,0.28)]",
         className,
       )}
     >

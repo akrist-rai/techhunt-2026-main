@@ -36,7 +36,7 @@ flags below exactly as shown, including capitalization.
 | # | Title | Points | Flag | Notes |
 |---|---|---|---|---|
 | 901 | Secret Cookie | 50 | **none — 🔴 not designed yet** | concept only: encrypt a flag into a cookie |
-| 902 | More Terminal | 50 | **none — 🔴 not designed yet** | kCTF stub exists in `techhunt_2025-main/more_terminal/`, not wired into this site |
+| 902 | More Terminal | 50 | **none — 🔴 not designed yet** | kCTF stub exists in [`archive/techhunt-2025`](archive/techhunt-2025/), not wired into this site |
 
 ## Flags, plain list (copy/paste)
 

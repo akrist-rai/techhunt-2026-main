@@ -1,6 +1,6 @@
-import { FileDown, FileText } from "lucide-react";
 import { DashPanel } from "@/components/dash-panel";
 import AudioCaptionPlayer from "@/components/AudioCaptionPlayer";
+import { ResourceLink } from "@/components/resource-link";
 import { db } from "@/drizzle";
 import { transcriptTable } from "@/drizzle/schema";
 import { Question } from "@/types/General";
@@ -9,6 +9,13 @@ import FlagForm from "./FlagForm";
 import StoryTodoBanner from "./story-todo-banner";
 import SshAccessPanel from "./ssh-access-panel";
 import { getActForQuestion } from "@/config/acts";
+
+function resourceKind(type: string) {
+  if (type === "image") return "image" as const;
+  if (type === "zip") return "archive" as const;
+  if (type === "url") return "link" as const;
+  return "document" as const;
+}
 
 // One chapter, one fixed box: title + points, then whatever this chapter
 // actually hands you to work with (a download, an SSH sandbox, an audio
@@ -92,30 +99,38 @@ export default async function QuestionPanel(props: {
         </div>
       )}
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-6">
+        {(question.question || downloadableAssets?.length || transcript) && (
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-hunt-ink-muted">
+              Evidence locker
+            </h2>
+            <span className="font-mono text-[10px] text-hunt-ink-muted">
+              {Number(Boolean(question.question)) +
+                (downloadableAssets?.length ?? 0) +
+                Number(Boolean(transcript))}{" "}
+              item(s)
+            </span>
+          </div>
+        )}
+        <div className="space-y-2">
         {question.question && (
-          <a
+          <ResourceLink
             href={`/api/questions/${question.no}/brief`}
+            name={`chapter-${question.no}-briefing.md`}
+            kind="briefing"
             download
-            className="flex items-center gap-2 rounded-sm border-2 border-hunt-ink bg-white hover:bg-hunt-canvas-raised/10 px-3 py-2 text-xs font-mono font-bold uppercase tracking-wide text-hunt-ink transition-colors"
-          >
-            <FileDown className="h-4 w-4 shrink-0" />
-            Download briefing.md
-          </a>
+          />
         )}
 
         {downloadableAssets?.map((asset) => (
-          <a
+          <ResourceLink
             key={asset.id}
             href={asset.url}
-            target="_blank"
-            rel="noreferrer"
+            name={asset.name ?? asset.type}
+            kind={resourceKind(asset.type)}
             download={asset.type !== "url"}
-            className="flex items-center gap-2 rounded-sm border-2 border-hunt-ink bg-white hover:bg-hunt-canvas-raised/10 px-3 py-2 text-xs font-mono font-bold uppercase tracking-wide text-hunt-ink transition-colors"
-          >
-            <FileText className="h-4 w-4 shrink-0" />
-            <span className="truncate">{asset.name ?? asset.type}</span>
-          </a>
+          />
         ))}
 
         {transcript && (
@@ -129,10 +144,11 @@ export default async function QuestionPanel(props: {
         {question.no === 9 && <SshAccessPanel />}
 
         {!hasHandout && (
-          <p className="text-sm text-hunt-ink-muted font-mono">
-            Nothing to download for this chapter.
+          <p className="rounded-sm border border-dashed border-hunt-border px-3 py-4 text-center text-xs font-mono text-hunt-ink-muted">
+            No digital evidence is attached to this chapter.
           </p>
         )}
+        </div>
       </div>
     </DashPanel>
   );

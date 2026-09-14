@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Payload } from "@/types/Payload";
 
-// Floating nav, styled straight off ui.png: plain uppercase mono links
+// Floating nav, styled straight off docs/reference/ui.png: plain uppercase mono links
 // sitting directly on the key art — no bar, no blur, no pills. Same
 // left-wordmark / right-flourish rhythm as the landing page header, so the
 // whole app (marketing page + dashboard) reads as one continuous window
@@ -21,7 +21,7 @@ export default function TopNav({ user }: { user: Payload }) {
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <header className="relative z-30 flex items-center justify-between px-6 md:px-12 py-6 md:py-8 max-w-7xl w-full mx-auto gap-6">
+    <header className="relative z-30 flex flex-wrap items-center justify-between px-5 md:px-12 py-5 md:py-8 max-w-7xl w-full mx-auto gap-x-5 gap-y-4">
       <Link
         href="/questions"
         className="shrink-0 font-mono font-bold text-base md:text-lg tracking-[0.15em] uppercase text-hunt-foreground"
@@ -29,7 +29,7 @@ export default function TopNav({ user }: { user: Payload }) {
         TechHunt <span className="text-hunt-accent">2026</span>
       </Link>
 
-      <nav className="flex items-center gap-5 md:gap-10 overflow-x-auto">
+      <nav className="order-3 flex w-full items-center gap-4 overflow-x-auto pb-1 md:order-2 md:w-auto md:gap-8 md:pb-0">
         {links.map((link) => {
           const active =
             pathname === link.href || pathname.startsWith(link.href + "/");
@@ -38,7 +38,7 @@ export default function TopNav({ user }: { user: Payload }) {
               key={link.href}
               href={link.href}
               className={cn(
-                "whitespace-nowrap font-mono text-sm tracking-[0.15em] uppercase transition-colors",
+                "whitespace-nowrap rounded-sm px-1 py-1 font-mono text-xs md:text-sm tracking-[0.15em] uppercase transition-colors",
                 active
                   ? "text-hunt-accent"
                   : "text-hunt-foreground hover:text-hunt-accent",
@@ -50,7 +50,7 @@ export default function TopNav({ user }: { user: Payload }) {
         })}
       </nav>
 
-      <form action="/logout" method="post">
+      <form className="order-2 md:order-3" action="/logout" method="post">
         <button
           type="submit"
           className="shrink-0 font-mono text-sm tracking-[0.2em] uppercase text-hunt-foreground hover:text-hunt-danger transition-colors"

@@ -19,10 +19,10 @@ export function DashPanel({
   className?: string;
 }) {
   return (
-    <div className={cn("w-full max-w-sm", className)}>
+    <div className={cn("w-full max-w-[26rem]", className)}>
       <WindowFrame
         label={label}
-        className="h-[68vh] max-h-[600px] min-h-[440px] shadow-[0_2px_4px_rgba(0,0,0,0.2),0_20px_50px_rgba(0,0,0,0.45)]"
+        className="h-[min(68vh,620px)] min-h-[420px] shadow-[0_2px_4px_rgba(0,0,0,0.2),0_20px_50px_rgba(0,0,0,0.45)]"
         bodyClassName="flex flex-col min-h-0"
       >
         <div className="flex-1 min-h-0 overflow-y-auto p-6 md:p-7">

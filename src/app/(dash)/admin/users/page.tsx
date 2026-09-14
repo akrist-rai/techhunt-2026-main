@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/functions/auth";
+import { auth } from "@/lib/server/auth";
 import AdminUsersClient from "@/components/admin-users-client";
 
 // Server-side role guard, independent of middleware's /admin gating — a

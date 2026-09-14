@@ -1,7 +1,7 @@
 import { WindowFrame } from "@/components/ui/window-frame";
 import { jwtVerify } from "jose";
 import { Trophy } from "lucide-react";
-import { getAuthSecret } from "@/functions/auth";
+import { getAuthSecret } from "@/lib/server/auth";
 
 interface CertificatePayload {
   id: string;

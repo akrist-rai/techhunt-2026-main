@@ -1,7 +1,7 @@
 import Scoreboard from "@/components/scoreboard";
 import { db } from "@/drizzle";
-import calculateScore from "@/functions/individualScore";
-import { auth } from "@/functions/auth";
+import calculateScore from "@/lib/game/individualScore";
+import { auth } from "@/lib/server/auth";
 
 const ScoreboardPage = async () => {
   const payload = await auth();

@@ -1,7 +1,7 @@
 import { db } from "@/drizzle";
 import { asc, eq } from "drizzle-orm";
 import { questionTable, userTable } from "@/drizzle/schema";
-import { auth } from "@/functions/auth";
+import { auth } from "@/lib/server/auth";
 import QuestionPanel from "@/components/question-no";
 import ChapterIndex from "@/components/chapter-index";
 

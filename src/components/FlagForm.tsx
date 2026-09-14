@@ -3,6 +3,7 @@
 import { flagSubmit } from "@/actions/flagSubmit";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
+import { useState } from "react";
 
 function LoadingDots() {
   return (
@@ -51,25 +52,45 @@ function SubmitButton() {
 // the briefing download.
 export default function FlagForm({ questionId }: { questionId: string }) {
   const router = useRouter();
+  const [message, setMessage] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   return (
     <form
       className="flex flex-col gap-2"
       action={async (formData) => {
         const flag = formData.get("flag")?.toString();
-        if (!flag) return alert("Enter a flag first.");
+        setMessage(null);
+        setIsSuccess(false);
+        if (!flag) {
+          setMessage("Enter a flag before submitting.");
+          return;
+        }
 
         const submission = await flagSubmit(questionId, flag);
 
-        if (submission.error) alert(`ERR: ${submission.message}`);
-        else {
-          alert("Correct! On to the next chapter.");
+        if (submission.error) {
+          setMessage(submission.message);
+        } else {
+          setIsSuccess(true);
+          setMessage("Chapter cleared. Opening the next case file…");
           router.push("/questions");
         }
       }}
     >
       <FlagInput />
       <SubmitButton />
+      {message && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`text-xs font-mono ${
+            isSuccess ? "text-hunt-success" : "text-hunt-danger"
+          }`}
+        >
+          {message}
+        </p>
+      )}
     </form>
   );
 }

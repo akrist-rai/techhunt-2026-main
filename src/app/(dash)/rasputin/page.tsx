@@ -1,4 +1,4 @@
-import { auth } from "@/functions/auth";
+import { auth } from "@/lib/server/auth";
 import { getOtp } from "@/actions/getOtp";
 import RasputinClient from "@/components/rasputin-client";
 

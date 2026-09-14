@@ -4,11 +4,11 @@ import bcrypt from "bcrypt";
 import { db } from "@/drizzle";
 import { eq } from "drizzle-orm";
 import { userTable } from "@/drizzle/schema";
-import { Errors } from "@/classes/Errors";
+import { Errors } from "@/lib/errors";
 import { cookies } from "next/headers";
 import { Payload } from "@/types/Payload";
-import { generateJWT } from "@/functions/auth";
-import { rateLimit } from "@/functions/rateLimit";
+import { generateJWT } from "@/lib/server/auth";
+import { rateLimit } from "@/lib/server/rateLimit";
 
 // Keyed by the submitted email (pre-auth, so there's no user id yet) to
 // blunt scripted password guessing without locking out a real team that

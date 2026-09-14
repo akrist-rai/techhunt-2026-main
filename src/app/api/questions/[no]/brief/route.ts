@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/drizzle";
 import { questionTable, userTable } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
-import { auth } from "@/functions/auth";
+import { auth } from "@/lib/server/auth";
 import { getActForQuestion } from "@/config/acts";
+import { getBriefing } from "@/config/briefings";
 
 // The chapter narrative used to render inline in the question window,
 // which meant the window's height rode up and down with however long that
@@ -36,22 +37,56 @@ export async function GET(
 
   const question = await db.query.questionTable.findFirst({
     where: eq(questionTable.no, no),
+    with: {
+      assets: {
+        columns: { name: true, url: true, type: true, downloadable: true },
+      },
+    },
   });
   if (!question) {
     return new NextResponse("Not found", { status: 404 });
   }
 
   const act = getActForQuestion(question.no);
+  const briefing = getBriefing(question.no);
+  const evidence = question.assets.length
+    ? question.assets
+        .map((asset) => {
+          const link = asset.url.startsWith("/")
+            ? `[${asset.name}](${asset.url})`
+            : `\`${asset.name}\``;
+          return `- ${link} — ${asset.type} · ${asset.downloadable ? "download" : "open"}`;
+        })
+        .join("\n")
+    : "- No digital attachments recorded for this case.";
   const md = `# ${question.no}. ${question.title}
 
 [ ${act.label} — ${act.title} ] · ${question.score} points
 
 ---
 
+## Mission
+
+${briefing.mission}
+
+## Case narrative
+
 ${question.question ?? "No briefing on file for this chapter."}
 
+## Field notes
+
+${briefing.notes.map((note) => `- ${note}`).join("\n")}
+
+## Evidence inventory
+
+${evidence}
+
 ---
-TechHunt 2026 — case file, chapter ${question.no}.
+
+*This briefing contains no answer or flag. Preserve original evidence and
+work from copies whenever possible.*
+
+TechHunt 2026 — case file ${String(question.no).padStart(2, "0")}.
 `;
 
   const filename = `chapter-${question.no}-${question.title

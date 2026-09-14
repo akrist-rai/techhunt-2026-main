@@ -3,9 +3,9 @@
 import { db } from "@/drizzle";
 import { eq, and, gt } from "drizzle-orm";
 import { otpTable } from "@/drizzle/schema";
-import { Errors } from "@/classes/Errors";
-import { auth } from "@/functions/auth";
-import { rateLimit } from "@/functions/rateLimit";
+import { Errors } from "@/lib/errors";
+import { auth } from "@/lib/server/auth";
+import { rateLimit } from "@/lib/server/rateLimit";
 import { randomInt } from "crypto";
 
 const OTP_LIMIT = 10;

@@ -33,7 +33,7 @@ import { promisify } from "util";
 import { and, eq, lt } from "drizzle-orm";
 import { db, client } from "@/drizzle";
 import { sshAccessTable } from "@/drizzle/schema";
-import { dockerCommand } from "@/functions/dockerCommand";
+import { dockerCommand } from "@/lib/server/dockerCommand";
 import { DateTime } from "luxon";
 
 const execFileAsync = promisify(execFile);

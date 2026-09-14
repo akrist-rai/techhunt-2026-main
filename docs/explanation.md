@@ -42,7 +42,7 @@ material. The real material is in its siblings under
 | `techhunt_2026/` | Notion export — the actual story, chapter by chapter, plus a "First Fucks" bonus-challenge brainstorm and kCTF setup notes |
 | `hacktheplot-master/` | The platform this site is forked from |
 | `drive-download-20260913T181351Z-1-001/` | The real downloadable puzzle assets (stego image, coordinate lists, nested archive, GIF) referenced by the story |
-| `techhunt_2025-main/` | Last year's actual deployed challenge sources — including the buffer-overflow binary now running inside this site's SSH container |
+| [`archive/techhunt-2025/`](archive/techhunt-2025/) | Last year's source material — including the buffer-overflow challenge now running inside this site's SSH container |
 | `techhunt2024-main/` | Two years stale, different story — not used here |
 
 If you need to re-check or extend the story, `techhunt_2026/` is the
@@ -149,7 +149,7 @@ detailed writeup.
 **What it does**: pwnable.kr's defining mechanic is that you `ssh` into a
 box, find a challenge binary sitting there, and exploit it to read a flag.
 Chapter 9 already had a real, working buffer-overflow challenge from last
-year (`techhunt_2025-main/buffer_overflow/`) — it was previously exposed
+year's archived challenge source (`archive/techhunt-2025/`) — it was previously exposed
 over bare `nc`. This site converts it to the authentic SSH-and-explore
 experience instead.
 

@@ -45,7 +45,7 @@ export default function LandingPage() {
     <div className="relative min-h-screen w-full bg-hunt-canvas overflow-hidden flex flex-col">
       {/* key-art backdrop — full-bleed, fixed behind everything else. No
           scrim on top: bg.png's own hair/shadow regions are dark enough on
-          their own (matches ui.png, which doesn't darken the art either). */}
+          their own (matches the reference UI, which doesn't darken the art either). */}
       <div className="absolute inset-0">
         <Image
           src="/brand/hero.png"
@@ -57,6 +57,7 @@ export default function LandingPage() {
           style={{ objectPosition: "68% 30%" }}
         />
       </div>
+      <div className="absolute inset-0 bg-gradient-to-r from-hunt-canvas/50 via-transparent to-hunt-canvas/30" />
 
       {/* top bar, floating directly over the art — wordmark left, "???" right,
           mirroring the reference mock's nav rhythm. Decorative, not real nav:
@@ -65,8 +66,8 @@ export default function LandingPage() {
         <span className="font-mono font-bold text-base md:text-lg tracking-[0.15em] uppercase text-hunt-foreground">
           TechHunt <span className="text-hunt-accent">2026</span>
         </span>
-        <span className="font-mono text-sm tracking-[0.2em] text-hunt-foreground">
-          ???
+        <span className="font-mono text-[10px] sm:text-sm tracking-[0.2em] text-hunt-muted uppercase">
+          case file · 2026-0913
         </span>
       </header>
 
@@ -74,7 +75,7 @@ export default function LandingPage() {
           centered on narrow screens where there's no "corner" to anchor to */}
       <main className="relative flex-1 flex items-center justify-center lg:justify-end px-6 lg:px-[8%] pb-20 lg:pb-0">
         <div className="w-full max-w-sm">
-          <WindowFrame className="shadow-[0_2px_4px_rgba(0,0,0,0.2),0_20px_50px_rgba(0,0,0,0.45)]">
+          <WindowFrame label="ACCESS.TERMINAL" className="shadow-[0_2px_4px_rgba(0,0,0,0.2),0_20px_50px_rgba(0,0,0,0.45)]">
             <div className="p-6 md:p-7">
               <h1 className="font-mono font-extrabold text-2xl sm:text-3xl leading-[1.1] uppercase text-hunt-ink">
                 Find the 13 pieces of the truth
@@ -122,6 +123,8 @@ export default function LandingPage() {
                     placeholder="you@techhunt2026.io"
                     name={"email"}
                     type="email"
+                    autoComplete="username"
+                    autoCapitalize="none"
                   />
                 </LabelInputContainer>
                 <LabelInputContainer className="mb-5">
@@ -131,11 +134,12 @@ export default function LandingPage() {
                     placeholder="••••••••"
                     name={"password"}
                     type="password"
+                    autoComplete="current-password"
                   />
                 </LabelInputContainer>
 
                 <button
-                  className="relative group/btn block w-full bg-hunt-ink hover:bg-black transition-colors text-hunt-foreground rounded-sm h-12 font-mono font-bold uppercase tracking-[0.2em] text-sm"
+                  className="relative group/btn block w-full bg-hunt-ink hover:bg-black disabled:bg-hunt-ink/70 transition-colors text-hunt-foreground rounded-sm h-12 font-mono font-bold uppercase tracking-[0.2em] text-sm disabled:cursor-wait"
                   type="submit"
                   disabled={isSubmitting}
                 >
@@ -172,8 +176,8 @@ export default function LandingPage() {
       {/* bottom-left footnote, echoing the "*" on the headline above —
           same device the reference mock uses (its own "*Troubled
           expression" caption), real content instead of invented flavor text */}
-      <div className="relative px-6 md:px-12 pb-6 md:pb-8 font-mono text-xs text-hunt-foreground">
-        *case_no. 2026-0913
+      <div className="relative px-6 md:px-12 pb-6 md:pb-8 font-mono text-[10px] tracking-[0.12em] uppercase text-hunt-muted">
+        *access is limited to registered teams
       </div>
     </div>
   );

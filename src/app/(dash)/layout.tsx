@@ -3,7 +3,7 @@ import Image from "next/image";
 import "../globals.css";
 import { fontVariables } from "../fonts";
 import TopNav from "@/components/top-nav";
-import { auth } from "@/functions/auth";
+import { auth } from "@/lib/server/auth";
 
 export const metadata: Metadata = {
   title: "TechHunt 2026 | Find Anaya",

@@ -646,7 +646,8 @@ onto for this site — a cookie doesn't have to be just a session token."
 ### More Terminal — 50 pts · 🔴 Gap (not wired into this app)
 Brainstorm note: an `nc`-accessible service tied to a cronjob that closes
 the connection roughly every 5 seconds; catch what it prints before it
-does. A kCTF stub exists in `techhunt_2025-main/more_terminal/` but is
+does. A kCTF stub exists in [`archive/techhunt-2025/`](archive/techhunt-2025/)
+but is
 explicitly out of scope for this site (website-only decision — see
 `explanation.md` §5 and README's "What's not built here").
 **Hint (draft, generic):** "Whatever it prints only lives for a few

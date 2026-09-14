@@ -9,7 +9,7 @@ export type ChapterSeed = QuestionInsert & { assets: AssetSeed[] };
 // `techhunt_2026/TechHunt '25/main story/` (the canonical, currently-drafted
 // narrative), cross-checked against the actual downloaded puzzle assets in
 // `drive-download-20260913T181351Z-1-001/` and the already-built pwn
-// challenge in `techhunt_2025-main/buffer_overflow/`.
+// challenge source in `docs/archive/techhunt-2025/`.
 //
 // IMPORTANT — a correction made while building this seed: the Notion
 // index's "Flags" list has chapter 10's flag blank and a separate
@@ -238,7 +238,7 @@ export const BONUS: ChapterSeed[] = [
     no: 902,
     title: "More Terminal",
     question:
-      "[STUB] An nc-accessible service tied to a cronjob that closes the connection every ~5 seconds. Catch what it prints. (Deployed as a kCTF stub in techhunt_2025-main/more_terminal/ — not wired up here; out of scope per the website-only decision.)",
+      "[STUB] An nc-accessible service tied to a cronjob that closes the connection every ~5 seconds. Catch what it prints. (A kCTF stub is archived under docs/archive/techhunt-2025/ but is not wired up here.)",
     flag: null,
     score: 50,
     assets: [],

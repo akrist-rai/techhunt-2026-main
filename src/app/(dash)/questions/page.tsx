@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/drizzle";
 import { eq } from "drizzle-orm";
 import { userTable } from "@/drizzle/schema";
-import { auth } from "@/functions/auth";
+import { auth } from "@/lib/server/auth";
 
 // This used to render a grid of every chapter across all four Acts. Per
 // the "show one question at a time, not the whole board" direction, the

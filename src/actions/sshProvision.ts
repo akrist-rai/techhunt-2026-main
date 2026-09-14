@@ -17,11 +17,11 @@ import { promisify } from "util";
 import { db } from "@/drizzle";
 import { eq } from "drizzle-orm";
 import { sshAccessTable, userTable } from "@/drizzle/schema";
-import { auth } from "@/functions/auth";
-import { Errors } from "@/classes/Errors";
+import { auth } from "@/lib/server/auth";
+import { Errors } from "@/lib/errors";
 import { DateTime } from "luxon";
-import { encrypt, decrypt, generatePassword } from "@/functions/sshCrypto";
-import { dockerCommand } from "@/functions/dockerCommand";
+import { encrypt, decrypt, generatePassword } from "@/lib/server/sshCrypto";
+import { dockerCommand } from "@/lib/server/dockerCommand";
 import net from "net";
 
 const execFileAsync = promisify(execFile);

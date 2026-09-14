@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SignJWT } from "jose";
-import { auth, getAuthSecret } from "@/functions/auth";
+import { auth, getAuthSecret } from "@/lib/server/auth";
 
 type CertificatePayload = {
   name: string;

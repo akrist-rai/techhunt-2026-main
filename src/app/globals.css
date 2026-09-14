@@ -7,6 +7,48 @@ body {
   background-color: var(--hunt-canvas);
 }
 
+html {
+  background: var(--hunt-canvas);
+}
+
+::selection {
+  background: var(--hunt-accent);
+  color: var(--hunt-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--hunt-accent-light);
+  outline-offset: 3px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hunt-border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--hunt-border);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Custom animations for Rasputin page + the hermes-style install/ssh copy box */
 @keyframes gradient-xy {
   0%,
@@ -97,8 +139,9 @@ body {
 
     /*
       TechHunt 2026 theme colors — v2, re-themed off the "Anaya" key art
-      (bg.png: a dark, hand-drawn teal illustration with acid-green
-      "troubled face" motifs) and the retro-OS-window mock (ui.png) built
+      (hero.png: a dark, hand-drawn teal illustration with acid-green
+      "troubled face" motifs) and the retro-OS-window mock
+      (docs/reference/ui.png) built
       alongside it. Measured directly from bg.png's pixels rather than
       guessed. Same "swap the variables" architecture the hermes-derived
       v1 theme (and the "Halloween" theme before that) used — change these
@@ -108,7 +151,7 @@ body {
       --hunt-canvas* is the dark backdrop every page sits on; most content
       still lives in white/cream card surfaces on top of it (bg-white is
       used directly for those, not a variable, since it doubles as the
-      "window paper" look from ui.png). Because of that split, text comes
+      "window paper" look from docs/reference/ui.png). Because of that split, text comes
       in two families that are NOT interchangeable:
         --hunt-foreground / --hunt-muted   → text sitting directly on the
           dark canvas (headlines, nav, labels on bg-hunt-canvas*).
@@ -156,7 +199,7 @@ body {
   }
 }
 
-/* Retro-OS "window" chrome for the login card (see ui.png reference) — a
+/* Retro-OS "window" chrome for the login card (see docs/reference/ui.png) — a
    dithered title-bar strip behind the window label + decorative close box.
    Scoped to a couple of classes rather than a component since it's only
    used once; reuse it if another surface wants the same treatment. */

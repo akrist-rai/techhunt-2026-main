@@ -1,7 +1,7 @@
 "use server";
 
-import { Errors } from "@/classes/Errors";
-import { auth } from "@/functions/auth";
+import { Errors } from "@/lib/errors";
+import { auth } from "@/lib/server/auth";
 import bcrypt from "bcrypt";
 import { db } from "@/drizzle";
 import { userTable } from "@/drizzle/schema";

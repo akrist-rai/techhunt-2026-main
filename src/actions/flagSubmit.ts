@@ -3,10 +3,10 @@
 import { db } from "@/drizzle";
 import { eq, sql } from "drizzle-orm";
 import { questionTable, submissionTable, userTable } from "@/drizzle/schema";
-import { Errors } from "@/classes/Errors";
-import { auth } from "@/functions/auth";
-import { rateLimit } from "@/functions/rateLimit";
-import { flagMatches } from "@/functions/flagMatch";
+import { Errors } from "@/lib/errors";
+import { auth } from "@/lib/server/auth";
+import { rateLimit } from "@/lib/server/rateLimit";
+import { flagMatches } from "@/lib/game/flagMatch";
 import { DateTime } from "luxon";
 
 // Generous enough for a human re-typing a flag a few times, tight enough to
