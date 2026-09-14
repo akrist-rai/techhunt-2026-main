@@ -1,14 +1,12 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type Direction = "TOP" | "LEFT" | "BOTTOM" | "RIGHT";
 
-type HoverBorderGradientProps<
-  T extends React.ElementType = "button",
-> = {
+type HoverBorderGradientProps<T extends React.ElementType = "button"> = {
   as?: T;
   containerClassName?: string;
   className?: string;
@@ -16,9 +14,7 @@ type HoverBorderGradientProps<
   clockwise?: boolean;
 } & Omit<React.ComponentPropsWithoutRef<T>, "as" | "children" | "className">;
 
-export function HoverBorderGradient<
-  T extends React.ElementType = "button",
->({
+export function HoverBorderGradient<T extends React.ElementType = "button">({
   children,
   containerClassName,
   className,
@@ -63,7 +59,7 @@ export function HoverBorderGradient<
 
   return (
     <Component
-      onMouseEnter={(event: React.MouseEvent<any>) => {
+      onMouseEnter={() => {
         setHovered(true);
       }}
       onMouseLeave={() => setHovered(false)}
@@ -71,7 +67,7 @@ export function HoverBorderGradient<
         "relative flex rounded-full border content-center bg-hunt-accent/20 hover:bg-hunt-accent/10 transition duration-500 items-center flex-col flex-nowrap gap-10 h-min justify-center overflow-visible p-px decoration-clone w-fit",
         containerClassName,
       )}
-      {...(props as any)}
+      {...props}
     >
       <div
         className={cn(

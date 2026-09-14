@@ -1,4 +1,3 @@
-
 import { db } from "@/drizzle";
 import { asc, eq } from "drizzle-orm";
 import { questionTable, userTable } from "@/drizzle/schema";

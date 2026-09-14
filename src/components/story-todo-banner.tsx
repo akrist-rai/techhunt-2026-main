@@ -11,8 +11,14 @@ export default function StoryTodoBanner({ note }: { note?: string }) {
         backgroundColor: "color-mix(in srgb, var(--hunt-arc-4) 8%, white)",
       }}
     >
-      <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wide" style={{ color: "var(--hunt-arc-4)" }}>
-        <span className="inline-block h-2 w-2 rounded-full" style={{ background: "var(--hunt-arc-4)" }} />
+      <div
+        className="flex items-center gap-2 font-mono text-xs uppercase tracking-wide"
+        style={{ color: "var(--hunt-arc-4)" }}
+      >
+        <span
+          className="inline-block h-2 w-2 rounded-full"
+          style={{ background: "var(--hunt-arc-4)" }}
+        />
         organizer TODO
       </div>
       <p className="mt-1.5 text-hunt-ink">

@@ -36,7 +36,9 @@ export default function ChapterIndex({
                   ? "bg-white text-hunt-ink hover:bg-hunt-canvas-raised/20"
                   : "bg-transparent text-hunt-muted border-hunt-border/60 cursor-not-allowed",
             )}
-            style={!locked ? { borderColor: `var(${act.accentVar})` } : undefined}
+            style={
+              !locked ? { borderColor: `var(${act.accentVar})` } : undefined
+            }
             title={q.title}
           >
             {solved && !current && <Check size={12} className="shrink-0" />}

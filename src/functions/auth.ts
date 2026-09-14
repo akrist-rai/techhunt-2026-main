@@ -12,8 +12,8 @@ export async function auth() {
   try {
     const { payload }: { payload: Payload } = await jwtVerify(jwt, secret);
     return payload;
-  } catch (e: any) {
-    throw new Error(e.toString());
+  } catch (e) {
+    throw new Error(String(e));
   }
 }
 

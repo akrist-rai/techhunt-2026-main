@@ -1,6 +1,5 @@
 import Scoreboard from "@/components/scoreboard";
 import { db } from "@/drizzle";
-import { questionTable } from "@/drizzle/schema";
 import calculateScore from "@/functions/individualScore";
 import { auth } from "@/functions/auth";
 
@@ -9,14 +8,14 @@ const ScoreboardPage = async () => {
   const [questions, submissions, users] = await Promise.all([
     db.query.questionTable.findMany({
       columns: {
-        flag: false
-      }
+        flag: false,
+      },
     }),
     db.query.submissionTable.findMany({}),
     db.query.userTable.findMany({
       columns: {
-        password: false
-      }
+        password: false,
+      },
     }),
   ]);
 
@@ -29,7 +28,6 @@ const ScoreboardPage = async () => {
       submissions: questionSubmissions.length,
     };
   });
-
 
   const teams = users
     .map((user) => {
@@ -51,7 +49,7 @@ const ScoreboardPage = async () => {
             question.submissions,
           );
           userScore += score;
-        } 
+        }
       }
       return {
         ...user,
@@ -60,8 +58,8 @@ const ScoreboardPage = async () => {
     })
     .sort((a, b) => b.score - a.score);
 
-    // check if payload.id is in top 10 teams or not
-    const inIn10 = teams.slice(0,10).some((team) => team.id === payload.id);
+  // check if payload.id is in top 10 teams or not
+  const inIn10 = teams.slice(0, 10).some((team) => team.id === payload.id);
 
   return (
     <Scoreboard

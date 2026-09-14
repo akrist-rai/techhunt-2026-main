@@ -9,16 +9,23 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  // Emits a self-contained .next/standalone/server.js with only the
+  // dependencies the app actually needs — production runs this directly
+  // under systemd (see docs/deployment.md) instead of the heavier `next
+  // start` CLI wrapper. NOTE: standalone output does NOT copy public/ or
+  // .next/static/ — the build/deploy step must do that manually (see the
+  // CD workflow), or CSS/images/assets 404 in prod while dev looks fine.
+  output: "standalone",
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
       {
-        protocol: 'https',
-        hostname: 'i.imgur.com',
-      }
+        protocol: "https",
+        hostname: "i.imgur.com",
+      },
     ],
   },
   experimental: {

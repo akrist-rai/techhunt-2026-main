@@ -5,11 +5,30 @@ import { eq } from "drizzle-orm";
 import { questionTable, submissionTable, userTable } from "@/drizzle/schema";
 import { Errors } from "@/classes/Errors";
 import { auth } from "@/functions/auth";
+import { rateLimit } from "@/functions/rateLimit";
+import { flagMatches } from "@/functions/flagMatch";
 import { DateTime } from "luxon";
+
+// Generous enough for a human re-typing a flag a few times, tight enough to
+// blunt a script guessing answers.
+const SUBMIT_LIMIT = 15;
+const SUBMIT_WINDOW_MS = 60 * 1000;
 
 export async function flagSubmit(questionID: string, flag: string) {
   try {
     const payload = await auth();
+
+    const { allowed, retryAfterMs } = rateLimit(
+      `flagSubmit:${payload.id}`,
+      SUBMIT_LIMIT,
+      SUBMIT_WINDOW_MS,
+    );
+    if (!allowed) {
+      return Errors.Unsuccessful(
+        `Too many attempts — try again in ${Math.ceil(retryAfterMs / 1000)}s.`,
+      );
+    }
+
     try {
       const [question, user] = await Promise.all([
         db.query.questionTable.findFirst({
@@ -29,7 +48,7 @@ export async function flagSubmit(questionID: string, flag: string) {
 
       if (!question) return Errors.NotFound("Question doesn't exist");
 
-      if (question.flag !== flag) {
+      if (!flagMatches(question.flag, flag)) {
         return Errors.Unsuccessful("Wrong Answer!");
       }
 

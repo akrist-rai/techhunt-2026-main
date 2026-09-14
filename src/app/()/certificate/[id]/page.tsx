@@ -43,7 +43,9 @@ export default async function Certificate({
                 <h1 className="font-display font-bold text-hunt-success">
                   TechHunt Certificate
                 </h1>
-                <p className="text-sm text-hunt-ink-muted">Signature Verified!</p>
+                <p className="text-sm text-hunt-ink-muted">
+                  Signature Verified!
+                </p>
               </div>
             </div>
             <div className="space-y-4 rounded-lg bg-hunt-canvas-muted p-4">
@@ -78,7 +80,7 @@ export default async function Certificate({
         </div>
       </div>
     );
-  } catch (e) {
+  } catch {
     // Invalid cert probably
     return (
       <div className="min-h-screen bg-hunt-canvas flex items-center justify-center">

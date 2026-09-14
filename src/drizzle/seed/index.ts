@@ -11,7 +11,6 @@ import bcrypt from "bcrypt";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { DateTime } from "luxon";
 import * as schema from "../schema";
 import { CHAPTERS, BONUS } from "./content";
 
@@ -21,7 +20,9 @@ async function main() {
 
   // Chapters must exist before the admin user, since users.progress is a
   // foreign key into questions.no (progress: 0 requires chapter 0 to exist).
-  console.log(`Seeding ${CHAPTERS.length} main chapters + ${BONUS.length} bonus stubs...`);
+  console.log(
+    `Seeding ${CHAPTERS.length} main chapters + ${BONUS.length} bonus stubs...`,
+  );
   for (const chapter of [...CHAPTERS, ...BONUS]) {
     const { assets, ...questionFields } = chapter;
 
@@ -45,16 +46,37 @@ async function main() {
         .where(eq(schema.questionTable.id, questionId));
       // Clear previously-seeded assets for this question so re-running
       // the seed after editing content.ts doesn't accumulate duplicates.
-      await db.delete(schema.assetTable).where(eq(schema.assetTable.question_id, questionId));
+      await db
+        .delete(schema.assetTable)
+        .where(eq(schema.assetTable.question_id, questionId));
     }
 
     for (const asset of assets) {
-      await db.insert(schema.assetTable).values({ ...asset, question_id: questionId });
+      await db
+        .insert(schema.assetTable)
+        .values({ ...asset, question_id: questionId });
     }
   }
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@techhunt.local";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "changeme123";
+  const DEFAULT_SEED_PASSWORD = "changeme123";
+  const adminPassword =
+    process.env.SEED_ADMIN_PASSWORD || DEFAULT_SEED_PASSWORD;
+
+  // .env.example only warns about this in a comment, which is easy to miss
+  // when seeding a real/shared database for the first time. Refuse outright
+  // rather than silently create an admin account with a public, well-known
+  // password on anything that isn't the local dev DB.
+  const isLocalDb = /localhost|127\.0\.0\.1/.test(
+    process.env.DATABASE_URL || "",
+  );
+  if (adminPassword === DEFAULT_SEED_PASSWORD && !isLocalDb) {
+    throw new Error(
+      "Refusing to seed the default admin password against a non-local " +
+        "DATABASE_URL. Set SEED_ADMIN_PASSWORD in your environment before " +
+        "seeding a real/shared database.",
+    );
+  }
 
   console.log(`Seeding admin user (${adminEmail})...`);
   const existingAdmin = await db.query.userTable.findFirst({

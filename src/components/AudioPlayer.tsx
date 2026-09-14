@@ -141,9 +141,20 @@ export default function AudioPlayer({
         className="w-full space-y-2"
       >
         <div className="flex items-center justify-between space-x-4 px-4">
-          <h4 className="text-sm font-semibold cursor-pointer" onClick={() => {setIsOpen((isOpen) => !isOpen)}}>Transcribe</h4>
+          <h4
+            className="text-sm font-semibold cursor-pointer"
+            onClick={() => {
+              setIsOpen((isOpen) => !isOpen);
+            }}
+          >
+            Transcribe
+          </h4>
           <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="w-9 p-0 border !mr-auto">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-9 p-0 border !mr-auto"
+            >
               <ChevronsUpDown className="h-4 w-4" />
               <span className="sr-only">Toggle</span>
             </Button>
@@ -153,10 +164,7 @@ export default function AudioPlayer({
           {srt.map((obj, index) => {
             if (index <= srtIndex) {
               return (
-                <div
-                  key={index}
-                  className={`p-2 rounded`}
-                >
+                <div key={index} className={`p-2 rounded`}>
                   <div
                     className={`${
                       srtIndex === index ? "text-gray-500" : "text-gray-600"

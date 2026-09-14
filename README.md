@@ -62,9 +62,16 @@ comment for the production deployment note.
 ## Environment variables
 
 See `.env.example` for the full list with explanations —
-`DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_APP_PASSWORD` (optional locally),
-`NEXT_PUBLIC_LOCKUP_TIME`, `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`,
-`SSH_HOST`.
+`DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_ACCOUNT_EMAIL`/`GOOGLE_APP_PASSWORD`
+(optional locally), `NEXT_PUBLIC_LOCKUP_TIME`, `HOST`,
+`SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`, `SSH_HOST`.
+
+## Deploying for a live event
+
+[`docs/deployment.md`](docs/deployment.md) is the full runbook for running
+this for a real event (verified against a 200-participant capacity plan) —
+free-tier VM setup, TLS, systemd services, CI/CD, backups, load testing, and
+a day-of checklist.
 
 ## What's not built here
 

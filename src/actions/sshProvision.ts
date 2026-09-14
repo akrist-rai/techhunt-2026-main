@@ -5,12 +5,12 @@
 // docker/techhunt-shell/. One isolated container per team, never a shared
 // box: teams cannot see or affect each other's sandbox.
 //
-// This runs `docker` directly on the app server's host, so it requires the
-// Next.js process to have Docker CLI + daemon access. That's a real
-// deployment constraint worth calling out to whoever runs this in
-// production (e.g. mount the Docker socket, or move provisioning to a
-// small sidecar service with the same access) — fine for local dev where
-// the app and Docker run on the same machine.
+// This runs `docker` on the app server's host, so it requires the Next.js
+// process to have Docker CLI + daemon access. In production that's via a
+// narrowly-scoped sudo wrapper, not group membership or a mounted socket —
+// see src/functions/dockerCommand.ts and docs/deployment.md for the full
+// reasoning. Local dev falls back to plain `docker` (app and Docker run on
+// the same unprivileged machine there).
 
 import { execFile } from "child_process";
 import { promisify } from "util";
@@ -21,6 +21,7 @@ import { auth } from "@/functions/auth";
 import { Errors } from "@/classes/Errors";
 import { DateTime } from "luxon";
 import { encrypt, decrypt, generatePassword } from "@/functions/sshCrypto";
+import { dockerCommand } from "@/functions/dockerCommand";
 import net from "net";
 
 const execFileAsync = promisify(execFile);
@@ -71,20 +72,44 @@ export async function getOrProvisionSshAccess() {
 
     // Best-effort cleanup of any stale container with the same name
     // (e.g. left over from a previous failed provision attempt).
-    await execFileAsync("docker", ["rm", "-f", containerName]).catch(() => {});
+    {
+      const { cmd, args } = dockerCommand(["rm", "-f", containerName]);
+      await execFileAsync(cmd, args).catch(() => {});
+    }
 
-    const { stdout } = await execFileAsync("docker", [
+    // Caps sized for ~200 teams on a single 4-OCPU/24GB host (see
+    // docs/deployment.md's capacity plan): 256m x 200 would be 51.2GB, more
+    // than double the whole VM's RAM. 96m gives ~3x headroom over an idle
+    // ubuntu+sshd container's observed baseline (well under 30MB) while
+    // keeping the worst-case ceiling (200 x 96m = 19.2GB) survivable
+    // alongside Postgres/Next.js/Caddy/OS. --memory-swap equal to --memory
+    // disables swap for this cgroup entirely — thrashing 200 containers'
+    // worth of swap would be worse than a clean OOM-kill of one. --cpus
+    // lowered to 0.25 since CPU, not memory, is the tighter shared
+    // resource at this scale; see scripts/reapIdleSsh.ts for the
+    // complementary idle-container reaper.
+    const { cmd, args } = dockerCommand([
       "run",
       "-d",
-      "--name", containerName,
-      "-e", `PLAYER_PASSWORD=${password}`,
-      "-p", `${port}:22`,
-      "--pids-limit", "64",
-      "--memory", "256m",
-      "--cpus", "0.5",
-      "--restart", "unless-stopped",
+      "--name",
+      containerName,
+      "-e",
+      `PLAYER_PASSWORD=${password}`,
+      "-p",
+      `${port}:22`,
+      "--pids-limit",
+      "64",
+      "--memory",
+      "96m",
+      "--memory-swap",
+      "96m",
+      "--cpus",
+      "0.25",
+      "--restart",
+      "unless-stopped",
       IMAGE,
     ]);
+    const { stdout } = await execFileAsync(cmd, args);
     const containerId = stdout.trim();
 
     const now = DateTime.now().toISO();
@@ -128,8 +153,15 @@ export async function resetSshAccess() {
       where: eq(sshAccessTable.user_id, payload.id),
     });
     if (existing) {
-      await execFileAsync("docker", ["rm", "-f", `techhunt-ssh-${payload.id.slice(0, 8)}`]).catch(() => {});
-      await db.delete(sshAccessTable).where(eq(sshAccessTable.user_id, payload.id));
+      const { cmd, args } = dockerCommand([
+        "rm",
+        "-f",
+        `techhunt-ssh-${payload.id.slice(0, 8)}`,
+      ]);
+      await execFileAsync(cmd, args).catch(() => {});
+      await db
+        .delete(sshAccessTable)
+        .where(eq(sshAccessTable.user_id, payload.id));
     }
     return await getOrProvisionSshAccess();
   } catch (e) {

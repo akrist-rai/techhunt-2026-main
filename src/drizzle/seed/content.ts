@@ -213,7 +213,7 @@ export const CHAPTERS: ChapterSeed[] = [
     no: 11,
     title: "The Unwritten Chapters",
     question:
-      "[ORGANIZER TODO] The intro promises \"13 pieces of the truth\" / \"thirteen discs,\" but only chapters 0 through 10 are drafted in the current story doc. This entry is a placeholder marking that at least 1-2 more chapters need to be written (and chapter 8 still needs its flag/challenge designed) before launch — nothing below this point is canonical.",
+      '[ORGANIZER TODO] The intro promises "13 pieces of the truth" / "thirteen discs," but only chapters 0 through 10 are drafted in the current story doc. This entry is a placeholder marking that at least 1-2 more chapters need to be written (and chapter 8 still needs its flag/challenge designed) before launch — nothing below this point is canonical.',
     flag: null,
     score: 0,
     assets: [],

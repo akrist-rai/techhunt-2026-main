@@ -9,15 +9,21 @@ async function loadSrtFromUrl(url: string): Promise<string> {
 export default async function AudioCaptionPlayer({
   srt_url,
   audio_url,
-  questionNumber
+  questionNumber,
 }: {
   srt_url: string;
   audio_url: string;
   questionNumber: string;
 }) {
   const srt = await loadSrtFromUrl(srt_url);
-  let parser = new srtParser2();
-  let srt_array = parser.fromSrt(srt);
+  const parser = new srtParser2();
+  const srt_array = parser.fromSrt(srt);
 
-  return <AudioPlayer srt={srt_array} audio={audio_url} questionNumber={questionNumber}/>;
+  return (
+    <AudioPlayer
+      srt={srt_array}
+      audio={audio_url}
+      questionNumber={questionNumber}
+    />
+  );
 }

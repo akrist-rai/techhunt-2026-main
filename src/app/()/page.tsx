@@ -13,7 +13,7 @@ export default function LandingPage() {
 
   const [countdown, setCountdown] = useState("");
   const targetDate: number = parseInt(
-    process.env.NEXT_PUBLIC_LOCKUP_TIME || "0"
+    process.env.NEXT_PUBLIC_LOCKUP_TIME || "0",
   );
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function LandingPage() {
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
       setCountdown(
-        `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
+        `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`,
       );
     }, 1000);
 
@@ -87,7 +87,8 @@ export default function LandingPage() {
                 action={async (formData) => {
                   if (
                     process.env.NEXT_PUBLIC_LOCKUP_TIME &&
-                    new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) < new Date()
+                    new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) <
+                      new Date()
                   ) {
                     const email = formData.get("email")?.toString();
                     const password = formData.get("password")?.toString();
@@ -164,8 +165,20 @@ export default function LandingPage() {
 const BottomGradient = () => {
   return (
     <>
-      <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0" style={{background: 'linear-gradient(to right, transparent, var(--hunt-accent-light), transparent)'}} />
-      <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10" style={{background: 'linear-gradient(to right, transparent, var(--hunt-accent-light), transparent)'}} />
+      <span
+        className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0"
+        style={{
+          background:
+            "linear-gradient(to right, transparent, var(--hunt-accent-light), transparent)",
+        }}
+      />
+      <span
+        className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10"
+        style={{
+          background:
+            "linear-gradient(to right, transparent, var(--hunt-accent-light), transparent)",
+        }}
+      />
     </>
   );
 };

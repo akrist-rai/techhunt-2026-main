@@ -1,0 +1,56 @@
+# Install at /etc/systemd/system/techhunt-web.service.
+# Runs the Next.js app directly as a host process — deliberately NOT inside
+# a Docker container (see docs/deployment.md and
+# src/functions/dockerCommand.ts for why: this process needs to invoke
+# `docker` for the per-team SSH sandboxes, and mounting the Docker socket
+# into a container reachable by ~200 CTF participants is a real risk, not a
+# formality).
+[Unit]
+Description=TechHunt 2026 web app
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=techhunt
+Group=techhunt
+WorkingDirectory=/opt/techhunt/techhunt-2026-main
+# .next/standalone/server.js — built by `npm run build` with
+# output: "standalone" in next.config.ts. The CD workflow copies public/
+# and .next/static/ into this output after every build; standalone mode
+# does not include them on its own.
+ExecStart=/usr/bin/node .next/standalone/server.js
+Restart=on-failure
+RestartSec=5
+
+Environment=NODE_ENV=production
+Environment=PORT=3000
+# Bind to loopback only — Caddy reverse-proxies from 443/80 to here, and
+# nothing else on the VM (or the internet) needs to reach port 3000
+# directly. ufw should still deny it explicitly; this is defense in depth.
+Environment=HOSTNAME=127.0.0.1
+Environment=NEXT_TELEMETRY_DISABLED=1
+# Points at deploy/docker-wrapper.sh once installed — see
+# src/functions/dockerCommand.ts. Leaving this unset would silently fall
+# back to calling `docker` directly, which this account has no permission
+# to do (by design — see deploy/techhunt-sudoers), so provisioning would
+# just fail loudly instead of insecurely; still, don't leave it unset here.
+Environment=TECHHUNT_DOCKER_WRAPPER=/usr/local/bin/techhunt-docker-wrapper.sh
+# Real secrets (DATABASE_URL, AUTH_SECRET, GOOGLE_APP_PASSWORD, etc.) live
+# here, not in this unit file — keep this at mode 0640, owned by
+# root:techhunt, so it's readable by the service but not world-readable.
+EnvironmentFile=/opt/techhunt/techhunt-2026-main/.env.production
+
+# Give the core app priority over the SSH sandbox containers' cgroup on the
+# same 4 cores under real contention (see docs/deployment.md's capacity
+# plan) — Docker's containers run at the default weight of 100.
+CPUWeight=200
+
+# Light hardening that doesn't conflict with the sudo docker-wrapper call
+# above: NoNewPrivileges=yes would block sudo entirely, so it's
+# deliberately NOT set here.
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

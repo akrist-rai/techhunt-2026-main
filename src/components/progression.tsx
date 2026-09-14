@@ -23,14 +23,16 @@ const colors = [
   "#8a8a8a",
 ];
 
-const progression = (props: { chartData: any[] }) => {
+type ChartRow = Record<string, string | number>;
+
+const progression = (props: { chartData: ChartRow[] }) => {
   const CustomTooltip = ({
     active,
     payload,
     label,
   }: {
     active: boolean;
-    payload: any[];
+    payload: { color?: string; name?: string; value?: string | number }[];
     label: string;
   }) => {
     if (active && payload && payload.length) {
@@ -58,45 +60,50 @@ const progression = (props: { chartData: any[] }) => {
 
   return (
     <ResponsiveContainer width="100%" height="100%">
-      {props.chartData?.length > 0 ? <LineChart
-        data={props.chartData}
-        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e7e2" />
-        <XAxis dataKey="time" stroke="#6d6d6d" />
-        <YAxis stroke="#6d6d6d" />
-        <Tooltip
-          content={<CustomTooltip active={false} payload={[]} label={""} />}
-        />
-        <Legend />
-        {Object.keys(props.chartData[0])
-          .filter((key) => key !== "time")
-          .map((team, index) => (
-            <Line
-              key={team}
-              type="monotone"
-              dataKey={team}
-              stroke={colors[index]}
-              strokeWidth={2}
-              dot={false}
-            />
-          ))}
-        {Object.keys(props.chartData[0])
-          .filter((key) => key !== "time")
-          .map((team, index) => (
-            <Scatter
-              key={`scatter-${team}`}
-              //@ts-ignore
-              data={props.chartData.filter((entry) => entry[team] % 20 === 0)}
-              fill={colors[index]}
-              name={`${team} Solved`}
-            >
-              {props.chartData.map((entry, i) => (
-                <Scatter key={i} dataKey={team} fill={colors[index]} />
-              ))}
-            </Scatter>
-          ))}
-      </LineChart> : <div></div>}
+      {props.chartData?.length > 0 ? (
+        <LineChart
+          data={props.chartData}
+          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+        >
+          <CartesianGrid strokeDasharray="3 3" stroke="#e7e7e2" />
+          <XAxis dataKey="time" stroke="#6d6d6d" />
+          <YAxis stroke="#6d6d6d" />
+          <Tooltip
+            content={<CustomTooltip active={false} payload={[]} label={""} />}
+          />
+          <Legend />
+          {Object.keys(props.chartData[0])
+            .filter((key) => key !== "time")
+            .map((team, index) => (
+              <Line
+                key={team}
+                type="monotone"
+                dataKey={team}
+                stroke={colors[index]}
+                strokeWidth={2}
+                dot={false}
+              />
+            ))}
+          {Object.keys(props.chartData[0])
+            .filter((key) => key !== "time")
+            .map((team, index) => (
+              <Scatter
+                key={`scatter-${team}`}
+                data={props.chartData.filter(
+                  (entry) => Number(entry[team]) % 20 === 0,
+                )}
+                fill={colors[index]}
+                name={`${team} Solved`}
+              >
+                {props.chartData.map((entry, i) => (
+                  <Scatter key={i} dataKey={team} fill={colors[index]} />
+                ))}
+              </Scatter>
+            ))}
+        </LineChart>
+      ) : (
+        <div></div>
+      )}
     </ResponsiveContainer>
   );
 };

@@ -14,7 +14,7 @@ interface OtpData {
 interface ErrorResponse {
   message: string;
   error: boolean;
-  data?: any;
+  data?: unknown;
 }
 
 interface RasputinClientProps {
@@ -106,7 +106,9 @@ export default function RasputinClient({
     <DashPanel label="RASPUTIN.SYS">
       <div className="h-full flex flex-col justify-center">
         <div className="text-center space-y-1 mb-6">
-          <h1 className="text-2xl font-display font-bold text-hunt-ink">Rasputin</h1>
+          <h1 className="text-2xl font-display font-bold text-hunt-ink">
+            Rasputin
+          </h1>
           <p className="text-hunt-ink-muted text-sm">
             Your temporary verification code
           </p>

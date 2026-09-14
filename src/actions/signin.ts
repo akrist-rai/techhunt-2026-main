@@ -6,12 +6,29 @@ import { eq } from "drizzle-orm";
 import { userTable } from "@/drizzle/schema";
 import { Errors } from "@/classes/Errors";
 import { cookies } from "next/headers";
-import { SignJWT } from "jose";
 import { Payload } from "@/types/Payload";
 import { generateJWT } from "@/functions/auth";
+import { rateLimit } from "@/functions/rateLimit";
+
+// Keyed by the submitted email (pre-auth, so there's no user id yet) to
+// blunt scripted password guessing without locking out a real team that
+// mistypes their password a couple of times.
+const SIGNIN_LIMIT = 8;
+const SIGNIN_WINDOW_MS = 5 * 60 * 1000;
 
 export async function signIn(email: string, password: string) {
   try {
+    const { allowed, retryAfterMs } = rateLimit(
+      `signin:${email.trim().toLowerCase()}`,
+      SIGNIN_LIMIT,
+      SIGNIN_WINDOW_MS,
+    );
+    if (!allowed) {
+      return Errors.Unsuccessful(
+        `Too many attempts — try again in ${Math.ceil(retryAfterMs / 1000)}s.`,
+      );
+    }
+
     if (
       process.env.NEXT_PUBLIC_LOCKUP_TIME &&
       new Date(parseInt(process.env.NEXT_PUBLIC_LOCKUP_TIME)) < new Date()
@@ -38,7 +55,16 @@ export async function signIn(email: string, password: string) {
       } as Payload;
 
       const token = await generateJWT(payload);
-      (await cookies()).set("access_token", token);
+      (await cookies()).set("access_token", token, {
+        httpOnly: true,
+        // `secure` requires HTTPS; only enforce it once deployed, so local
+        // http://localhost dev still works.
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        // Matches generateJWT's own 4-week token expiration in src/functions/auth.ts.
+        maxAge: 60 * 60 * 24 * 7 * 4,
+      });
 
       return {
         message: "Sign in successful",

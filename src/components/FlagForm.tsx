@@ -1,7 +1,6 @@
 "use client";
 
 import { flagSubmit } from "@/actions/flagSubmit";
-import { Question } from "@/types/General";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 
@@ -43,7 +42,14 @@ function SubmitButton() {
   );
 }
 
-export default function FlagForm({ question }: { question: Question }) {
+// Deliberately takes only the question's id, never the full Question
+// object — that object carries `flag` (the answer), and any prop passed
+// from a server component into a client component like this one gets
+// serialized into the page's RSC payload regardless of whether it's ever
+// rendered. Passing just the id keeps the answer server-side. See
+// src/app/api/questions/[no]/brief/route.ts for the same rule applied to
+// the briefing download.
+export default function FlagForm({ questionId }: { questionId: string }) {
   const router = useRouter();
 
   return (
@@ -53,7 +59,7 @@ export default function FlagForm({ question }: { question: Question }) {
         const flag = formData.get("flag")?.toString();
         if (!flag) return alert("Enter a flag first.");
 
-        const submission = await flagSubmit(question.id, flag);
+        const submission = await flagSubmit(questionId, flag);
 
         if (submission.error) alert(`ERR: ${submission.message}`);
         else {

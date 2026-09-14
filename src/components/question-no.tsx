@@ -28,7 +28,8 @@ export default async function QuestionPanel(props: {
     (asset) => asset.downloadable && !asset.transcript,
   );
   const audioAsset = question.assets?.find(
-    (asset) => asset.type === "audio" && !asset.downloadable && asset.transcript,
+    (asset) =>
+      asset.type === "audio" && !asset.downloadable && asset.transcript,
   );
   const transcript = audioAsset?.transcript
     ? await db.query.transcriptTable.findFirst({
@@ -51,7 +52,7 @@ export default async function QuestionPanel(props: {
       label={`CH.${question.no} — ${act.label.toUpperCase()}`}
       footer={
         attempt && question.flag ? (
-          <FlagForm question={question} />
+          <FlagForm questionId={question.id} />
         ) : attempt && !question.flag ? (
           <p className="text-sm text-hunt-ink-muted font-mono">
             No flag to submit yet &mdash; see the note below.

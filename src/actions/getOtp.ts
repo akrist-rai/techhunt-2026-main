@@ -5,10 +5,26 @@ import { eq, and, gt } from "drizzle-orm";
 import { otpTable } from "@/drizzle/schema";
 import { Errors } from "@/classes/Errors";
 import { auth } from "@/functions/auth";
+import { rateLimit } from "@/functions/rateLimit";
+
+const OTP_LIMIT = 10;
+const OTP_WINDOW_MS = 30 * 1000;
 
 export async function getOtp() {
   try {
     const payload = await auth();
+
+    const { allowed, retryAfterMs } = rateLimit(
+      `getOtp:${payload.id}`,
+      OTP_LIMIT,
+      OTP_WINDOW_MS,
+    );
+    if (!allowed) {
+      return Errors.Unsuccessful(
+        `Too many requests — try again in ${Math.ceil(retryAfterMs / 1000)}s.`,
+      );
+    }
+
     const now = new Date();
 
     // Check if user has an existing OTP that hasn't expired
@@ -77,8 +93,8 @@ export async function getOtp() {
       expiryTime: expiryTime.toISOString(),
       remainingTime: 120, // 2 minutes in seconds
     };
-  } catch (error: any) {
-    if (error.message === "No token found") {
+  } catch (error) {
+    if (error instanceof Error && error.message === "No token found") {
       return Errors.AuthError("Please login to access this page");
     }
 

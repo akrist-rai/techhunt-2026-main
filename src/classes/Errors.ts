@@ -1,5 +1,5 @@
 export class Errors {
-  static DBError(e: any) {
+  static DBError(e: unknown) {
     return {
       message: "Database Error",
       error: true,
@@ -21,7 +21,7 @@ export class Errors {
     };
   }
 
-  static AuthError(e: any) {
+  static AuthError(e: unknown) {
     return {
       message: "Authentication Error",
       error: true,

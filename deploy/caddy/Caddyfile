@@ -1,0 +1,18 @@
+# Install at /etc/caddy/Caddyfile, replace techhunt2026.duckdns.org with
+# your actual DuckDNS subdomain, then: systemctl reload caddy
+#
+# While first setting this up, point at Let's Encrypt's STAGING directory
+# instead — production ACME has a real rate limit (50 certs/registered
+# domain/week), easy to burn through while iterating on a Caddyfile if
+# something's misconfigured and Caddy keeps retrying. Uncomment the global
+# options block below, confirm the site loads (browser will show an
+# untrusted-cert warning — that's expected against staging), THEN comment
+# it back out and `systemctl reload caddy` once to get a real cert.
+#
+# {
+# 	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+# }
+
+techhunt2026.duckdns.org {
+	reverse_proxy 127.0.0.1:3000
+}

@@ -12,7 +12,7 @@ type Submission = {
 
 interface QuestionWithSubmissions extends Question {
   submissions: number;
-};
+}
 
 type ChartDataPoint = { [key: string]: number | string };
 
@@ -51,7 +51,7 @@ export default function generateChartData(
     teamScoresOverTime[team.id] += score;
 
     const dataPoint: ChartDataPoint = {
-      time: new Date(submission.time).toTimeString().split(' ')[0],
+      time: new Date(submission.time).toTimeString().split(" ")[0],
     };
     topTeams.forEach((t) => {
       dataPoint[t.username] = teamScoresOverTime[t.id];

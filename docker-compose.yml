@@ -1,3 +1,7 @@
+# LOCAL DEV ONLY. Production Postgres runs natively on the VM (apt package,
+# not Docker) — see docs/deployment.md for why (keeps Docker on that host
+# scoped to exactly the per-team SSH sandbox containers it's meant to
+# isolate, and simplifies backups to a plain pg_dump).
 services:
   db:
     image: postgres:16-alpine

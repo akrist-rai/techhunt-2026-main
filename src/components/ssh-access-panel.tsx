@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
-import { getOrProvisionSshAccess, resetSshAccess } from "@/actions/sshProvision";
+import {
+  getOrProvisionSshAccess,
+  resetSshAccess,
+} from "@/actions/sshProvision";
 
 type SshInfo = {
   host: string;
@@ -37,7 +40,9 @@ export default function SshAccessPanel() {
     setTimeout(() => setCopied(null), 1500);
   }
 
-  const sshCmd = info ? `ssh ${info.username}@${info.host} -p ${info.port}` : "";
+  const sshCmd = info
+    ? `ssh ${info.username}@${info.host} -p ${info.port}`
+    : "";
 
   return (
     <div className="rounded-sm border-2 border-hunt-ink bg-white p-3">
@@ -72,8 +77,12 @@ export default function SshAccessPanel() {
             </button>
           </div>
           <div className="flex items-center justify-between gap-2 rounded-sm border-2 border-hunt-ink bg-white px-3 py-2">
-            <span className="text-xs font-mono text-hunt-ink-muted">password:</span>
-            <code className="font-mono text-xs text-hunt-ink">{info.password}</code>
+            <span className="text-xs font-mono text-hunt-ink-muted">
+              password:
+            </span>
+            <code className="font-mono text-xs text-hunt-ink">
+              {info.password}
+            </code>
             <button
               onClick={() => copy(info.password, "pw")}
               className="text-[10px] font-mono uppercase font-bold text-hunt-accent-ink hover:text-hunt-ink shrink-0"
@@ -91,7 +100,9 @@ export default function SshAccessPanel() {
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs font-mono text-hunt-danger">{error}</p>}
+      {error && (
+        <p className="mt-2 text-xs font-mono text-hunt-danger">{error}</p>
+      )}
     </div>
   );
 }

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      # Placeholder values only — the postgres.js client (src/drizzle/index.ts)
+      # connects lazily, not at import/build time, so `next build` never
+      # actually needs a reachable database here.
+      - run: npm run build
+        env:
+          DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+          AUTH_SECRET: "ci-placeholder-secret-not-for-real-use"
+          NEXT_PUBLIC_LOCKUP_TIME: "0"
+          HOST: "http://localhost:3000"
+          SSH_HOST: "localhost"
+          GOOGLE_ACCOUNT_EMAIL: "placeholder@example.com"
+          GOOGLE_APP_PASSWORD: "placeholder"
