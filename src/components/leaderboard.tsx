@@ -2,7 +2,6 @@
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -18,38 +17,56 @@ export function Leaderboard(props: {
   isAdmin: boolean;
 }) {
   const myTeamIndex = props.teams.findIndex((team) => team.id === props.userid);
-const myteam = props.teams[myTeamIndex];
+  const myteam = props.teams[myTeamIndex];
   return (
-    <Table>
-      {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
+    <Table className="font-mono text-hunt-ink">
       <TableHeader>
-        <TableRow>
-          <TableHead>Rank</TableHead>
-          <TableHead>Team Name</TableHead>
-          <TableHead>Ques</TableHead>
-          <TableHead className="text-right">Score</TableHead>
+        <TableRow className="border-hunt-border hover:bg-transparent">
+          <TableHead className="text-[10px] uppercase tracking-wide text-hunt-ink-muted">
+            Rank
+          </TableHead>
+          <TableHead className="text-[10px] uppercase tracking-wide text-hunt-ink-muted">
+            Team
+          </TableHead>
+          <TableHead className="text-[10px] uppercase tracking-wide text-hunt-ink-muted">
+            Ques
+          </TableHead>
+          <TableHead className="text-right text-[10px] uppercase tracking-wide text-hunt-ink-muted">
+            Score
+          </TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody className="h-full">
+      <TableBody>
         {props.teams.slice(0, !props.isAdmin ? 10 : props.teams.length).map((team, index) => (
-          <TableRow key={team.id} className="mb-4">
-            <TableCell className="font-medium">{index + 1}</TableCell>
-            <TableCell title={team.username}>
+          <TableRow
+            key={team.id}
+            className={
+              team.id === props.userid
+                ? "border-hunt-border bg-hunt-accent/10 hover:bg-hunt-accent/10"
+                : "border-hunt-border hover:bg-hunt-canvas-raised/5"
+            }
+          >
+            <TableCell className="font-bold text-sm">{index + 1}</TableCell>
+            <TableCell title={team.username} className="text-sm">
               {team.username.slice(0, 12)}
             </TableCell>
-            <TableCell>{team.progress}</TableCell>
-            <TableCell className="text-right">{team.score.toFixed(2)}</TableCell>
+            <TableCell className="text-sm">{team.progress}</TableCell>
+            <TableCell className="text-right text-sm text-hunt-accent-ink">
+              {team.score.toFixed(2)}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
-      {/* if user is not in top 10, show */}
-      {!props.isAdmin && !props.inIn10 && (
-        <TableFooter>
-          <TableRow>
-            <TableCell>{myTeamIndex+1}</TableCell>
-            <TableCell>{myteam.username}</TableCell>
-            <TableCell>{myteam.progress}</TableCell>
-            <TableCell className="text-right">{myteam.score.toFixed(2)}</TableCell>
+      {/* if user is not in top 10, pin their own row below */}
+      {!props.isAdmin && !props.inIn10 && myteam && (
+        <TableFooter className="bg-hunt-accent/10">
+          <TableRow className="border-hunt-border hover:bg-transparent">
+            <TableCell className="font-bold text-sm">{myTeamIndex + 1}</TableCell>
+            <TableCell className="text-sm">{myteam.username.slice(0, 12)}</TableCell>
+            <TableCell className="text-sm">{myteam.progress}</TableCell>
+            <TableCell className="text-right text-sm text-hunt-accent-ink">
+              {myteam.score.toFixed(2)}
+            </TableCell>
           </TableRow>
         </TableFooter>
       )}

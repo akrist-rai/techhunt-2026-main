@@ -19,6 +19,14 @@ type/color system) plus a real per-team SSH shell-access challenge.
 - Harmonic-decrement scoring, realtime scoreboard + progression graphs
 - JWT-signed certificates, admin bulk user upload
 
+## Story & challenge documentation
+
+[`docs/story-and-challenges.md`](docs/story-and-challenges.md) has the
+full organizer reference: every chapter's story text, what the player
+actually has to do, assets, draft hints, and the flag — including a few
+QA findings (a flag-casing bug affecting 3 chapters) found by actually
+solving the shipped puzzles end to end.
+
 ## Known content gaps (intentional, not bugs)
 
 Chapter 8 and the closing chapter(s) beyond 10 don't have a designed

@@ -3,13 +3,7 @@ import { db } from "@/drizzle";
 import { asc, eq } from "drizzle-orm";
 import { questionTable, userTable } from "@/drizzle/schema";
 import { auth } from "@/functions/auth";
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
-import type { Question } from "@/types/General";
-import { assetsPanel, QuestionPanel } from "@/components/question-no";
+import QuestionPanel from "@/components/question-no";
 import ChapterIndex from "@/components/chapter-index";
 
 export default async function Question({
@@ -58,35 +52,17 @@ export default async function Question({
   });
 
   return (
-    <div className="h-full flex flex-col px-4 md:px-8 py-4 md:py-6">
+    <div className="w-full max-w-sm flex flex-col gap-3">
       <ChapterIndex
         questions={allQuestions}
         progress={user.progress}
         currentNo={question.no}
       />
-      <div className="hidden md:block w-full flex-1 min-h-0">
-        <ResizablePanelGroup direction="horizontal">
-          <ResizablePanel minSize={25} defaultSize={50}>
-            <QuestionPanel
-              type={true}
-              question={question}
-              attempt={user.progress == question.no}
-            />
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel minSize={25} defaultSize={50}>
-            {assetsPanel(question)}
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
-      <div className="md:hidden flex-1 min-h-0 overflow-y-auto space-y-4">
-        <QuestionPanel
-          type={false}
-          question={question}
-          attempt={user.progress == question.no}
-        />
-        {assetsPanel(question)}
-      </div>
+      <QuestionPanel
+        question={question}
+        attempt={user.progress == question.no}
+        solved={question.no < user.progress}
+      />
     </div>
   );
 }

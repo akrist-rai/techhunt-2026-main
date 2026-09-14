@@ -1,9 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { flagSubmit } from "@/actions/flagSubmit";
-import { HoverBorderGradient } from "./ui/hover-border-gradient";
 import { Question } from "@/types/General";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
@@ -20,51 +17,47 @@ function LoadingDots() {
 
 function FlagInput() {
   const { pending } = useFormStatus();
-  
+
   return (
-    <Input
+    <input
       type="text"
       placeholder="flag{...}"
-      className="flex-1 !bg-black b h-[2.7rem] order-zinc-700 text-white rounded-full placeholder-zinc-500"
       name="flag"
       disabled={pending}
+      className="w-full h-11 rounded-sm border-2 border-hunt-ink bg-white px-3 font-mono text-sm text-hunt-ink placeholder:text-hunt-ink-muted focus:outline-none focus:ring-2 focus:ring-hunt-accent disabled:opacity-60"
     />
   );
 }
 
 function SubmitButton() {
   const { pending } = useFormStatus();
-  
+
   return (
-    <HoverBorderGradient
-      containerClassName="rounded-full"
-      as="button"
-      className="bg-black text-black dark:text-white flex items-center space-x-4 px-8 sm:w-full"
+    <button
       type="submit"
       disabled={pending}
+      className="w-full h-11 rounded-sm bg-hunt-ink hover:bg-black transition-colors text-hunt-foreground font-mono font-bold uppercase tracking-[0.2em] text-sm disabled:opacity-60"
     >
-      <span className="w-full bg-black hover:bg-black text-white">
-        {pending ? <LoadingDots /> : "Submit"}
-      </span>
-    </HoverBorderGradient>
+      {pending ? <LoadingDots /> : "Submit"}
+    </button>
   );
 }
 
-export default function FlagForm(props: { type: boolean; question: Question }) {
+export default function FlagForm({ question }: { question: Question }) {
   const router = useRouter();
 
   return (
     <form
-      className="flex gap-2"
+      className="flex flex-col gap-2"
       action={async (formData) => {
-        let flag = formData.get("flag")?.toString();
-        if (!flag) return alert("Enter a flag u moron");
+        const flag = formData.get("flag")?.toString();
+        if (!flag) return alert("Enter a flag first.");
 
-        const submission = await flagSubmit(props.question.id, flag);
+        const submission = await flagSubmit(question.id, flag);
 
         if (submission.error) alert(`ERR: ${submission.message}`);
         else {
-          alert("Voila! You got it right!");
+          alert("Correct! On to the next chapter.");
           router.push("/questions");
         }
       }}

@@ -22,9 +22,13 @@ export default async function RootLayout({
     <html lang="en">
       <body className={`${fontVariables} font-sans antialiased`}>
         <div className="relative h-screen w-full overflow-hidden bg-hunt-canvas flex flex-col">
-          {/* same key-art backdrop as the landing page — the whole app is
-              one continuous "windows floating over the archive" system,
-              not a marketing page bolted onto a plain dashboard. */}
+          {/* same key-art backdrop as the landing page, no scrim — the whole
+              app is one continuous "windows floating over the archive"
+              system, not a marketing page bolted onto a plain dashboard.
+              Every dash route now renders into one fixed-size window
+              anchored right-of-center (see DashPanel), same spot the login
+              card sits on the landing page, so nothing here ever resizes
+              the "box" itself — content scrolls inside it instead. */}
           <div className="fixed inset-0">
             <Image
               src="/brand/hero.png"
@@ -35,15 +39,13 @@ export default async function RootLayout({
               className="object-cover"
               style={{ objectPosition: "68% 20%" }}
             />
-            {/* stronger scrim than the landing page: this backdrop sits
-                behind dense, scrolling UI (tables, forms, long narrative
-                text) rather than one hero card, so it needs to recede. */}
-            <div className="absolute inset-0 bg-hunt-canvas/80" />
           </div>
 
           <div className="relative z-10 flex flex-col h-full min-h-0">
             <TopNav user={payload} />
-            <main className="flex-1 min-h-0 overflow-y-auto">{children}</main>
+            <main className="flex-1 min-h-0 flex items-center justify-center lg:justify-end px-6 lg:px-[8%] py-6">
+              {children}
+            </main>
           </div>
         </div>
       </body>

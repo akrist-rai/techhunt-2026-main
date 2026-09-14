@@ -4,83 +4,58 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Payload } from "@/types/Payload";
-import {
-  IconArrowLeft,
-  IconBrandTabler,
-  IconLinkPlus,
-  IconTrophy,
-  IconUserBolt,
-} from "@tabler/icons-react";
 
-// Top nav bar, replacing the old collapsible left sidebar — mirrors the
-// landing page's floating header (wordmark left, "???"-style flourish
-// energy on the right) so the whole app reads as one continuous window
-// system, not "marketing page" + "separate dashboard app".
+// Floating nav, styled straight off ui.png: plain uppercase mono links
+// sitting directly on the key art — no bar, no blur, no pills. Same
+// left-wordmark / right-flourish rhythm as the landing page header, so the
+// whole app (marketing page + dashboard) reads as one continuous window
+// system instead of two different UIs bolted together.
 export default function TopNav({ user }: { user: Payload }) {
   const pathname = usePathname();
 
   const links = [
-    { label: "The Hunt", href: "/questions", icon: IconBrandTabler },
-    { label: "Scoreboard", href: "/scoreboard", icon: IconTrophy },
-    { label: "Rasputin", href: "/rasputin", icon: IconLinkPlus },
-    user.role === "admin" && {
-      label: "Users",
-      href: "/admin/users",
-      icon: IconUserBolt,
-    },
-  ].filter(Boolean) as { label: string; href: string; icon: typeof IconTrophy }[];
+    { label: "The Hunt", href: "/questions" },
+    { label: "Scoreboard", href: "/scoreboard" },
+    { label: "Rasputin", href: "/rasputin" },
+    user.role === "admin" && { label: "Users", href: "/admin/users" },
+  ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hunt-border bg-hunt-canvas/85 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
-        <Link
-          href="/questions"
-          className="shrink-0 inline-flex items-center gap-2 font-mono font-bold text-sm md:text-base tracking-[0.15em] uppercase text-hunt-foreground"
-        >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-hunt-accent text-hunt-ink text-xs font-display font-bold">
-            26
-          </span>
-          <span className="hidden sm:inline">
-            TechHunt <span className="text-hunt-accent">2026</span>
-          </span>
-        </Link>
+    <header className="relative z-30 flex items-center justify-between px-6 md:px-12 py-6 md:py-8 max-w-7xl w-full mx-auto gap-6">
+      <Link
+        href="/questions"
+        className="shrink-0 font-mono font-bold text-base md:text-lg tracking-[0.15em] uppercase text-hunt-foreground"
+      >
+        TechHunt <span className="text-hunt-accent">2026</span>
+      </Link>
 
-        <nav className="flex-1 flex items-center gap-1 md:gap-2 overflow-x-auto">
-          {links.map((link) => {
-            const active = pathname === link.href || pathname.startsWith(link.href + "/");
-            const Icon = link.icon;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                title={link.label}
-                className={cn(
-                  "inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-md font-mono text-xs uppercase tracking-wide transition-colors",
-                  active
-                    ? "bg-hunt-accent text-hunt-ink"
-                    : "text-hunt-foreground hover:bg-hunt-canvas-raised",
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="hidden md:inline">{link.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+      <nav className="flex items-center gap-5 md:gap-10 overflow-x-auto">
+        {links.map((link) => {
+          const active =
+            pathname === link.href || pathname.startsWith(link.href + "/");
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn(
+                "whitespace-nowrap font-mono text-sm tracking-[0.15em] uppercase transition-colors",
+                active
+                  ? "text-hunt-accent"
+                  : "text-hunt-foreground hover:text-hunt-accent",
+              )}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      </nav>
 
-        <div className="shrink-0 flex items-center gap-4">
-          <span className="hidden lg:inline font-mono text-[10px] uppercase tracking-wide text-hunt-muted">
-            built by akrist
-          </span>
-          <Link
-            href="/logout"
-            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wide text-hunt-foreground hover:text-hunt-danger transition-colors"
-          >
-            <IconArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Logout</span>
-          </Link>
-        </div>
-      </div>
+      <Link
+        href="/logout"
+        className="shrink-0 font-mono text-sm tracking-[0.2em] uppercase text-hunt-foreground hover:text-hunt-danger transition-colors"
+      >
+        Logout
+      </Link>
     </header>
   );
 }

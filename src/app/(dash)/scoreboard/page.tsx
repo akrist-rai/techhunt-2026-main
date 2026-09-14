@@ -66,8 +66,6 @@ const ScoreboardPage = async () => {
   return (
     <Scoreboard
       teams={teams}
-      submissions={submissions}
-      questionsWithSubmissions={questionsWithSubmissions}
       userid={payload.id}
       inIn10={inIn10}
       isAdmin={payload.role === "admin"}

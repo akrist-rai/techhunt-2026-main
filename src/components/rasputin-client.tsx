@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, RefreshCw, Smartphone, Copy, Check } from "lucide-react";
-import { WindowFrame } from "@/components/ui/window-frame";
+import { Clock, RefreshCw, Copy, Check } from "lucide-react";
+import { DashPanel } from "@/components/dash-panel";
 
 interface OtpData {
   success: boolean;
@@ -84,9 +84,9 @@ export default function RasputinClient({
 
   if (error) {
     return (
-      <div className="w-full max-w-sm mx-auto">
-        <WindowFrame label="RASPUTIN.ERR" bodyClassName="p-8 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-hunt-danger/10 flex items-center justify-center">
+      <DashPanel label="RASPUTIN.ERR">
+        <div className="h-full flex flex-col items-center justify-center text-center">
+          <div className="w-12 h-12 mb-4 rounded-full bg-hunt-danger/10 flex items-center justify-center">
             <RefreshCw className="h-5 w-5 text-hunt-danger" />
           </div>
           <h3 className="text-hunt-ink font-medium mb-2">Connection Error</h3>
@@ -97,15 +97,14 @@ export default function RasputinClient({
           >
             Try Again
           </button>
-        </WindowFrame>
-      </div>
+        </div>
+      </DashPanel>
     );
   }
 
   return (
-    <div className="w-full max-w-sm mx-auto">
-      <WindowFrame label="RASPUTIN.SYS" bodyClassName="p-8">
-        {/* Header */}
+    <DashPanel label="RASPUTIN.SYS">
+      <div className="h-full flex flex-col justify-center">
         <div className="text-center space-y-1 mb-6">
           <h1 className="text-2xl font-display font-bold text-hunt-ink">Rasputin</h1>
           <p className="text-hunt-ink-muted text-sm">
@@ -113,14 +112,13 @@ export default function RasputinClient({
           </p>
         </div>
 
-        {/* OTP Display */}
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="flex justify-center gap-2 mb-4">
               {(otpData?.otp ?? "000000").split("").map((digit, index) => (
                 <div
                   key={index}
-                  className="w-10 h-12 bg-hunt-canvas-muted/5 border-2 border-hunt-ink rounded-sm flex items-center justify-center text-lg font-mono font-bold text-hunt-ink"
+                  className="w-9 h-11 bg-hunt-canvas-muted/5 border-2 border-hunt-ink rounded-sm flex items-center justify-center text-lg font-mono font-bold text-hunt-ink"
                 >
                   {digit}
                 </div>
@@ -145,7 +143,6 @@ export default function RasputinClient({
             </button>
           </div>
 
-          {/* Timer Section */}
           <div className="space-y-4">
             <div className="w-full h-2 bg-hunt-border/40 rounded-full overflow-hidden">
               <div
@@ -181,21 +178,7 @@ export default function RasputinClient({
             Refresh
           </button>
         </div>
-
-        {/* Footer */}
-        <div className="text-center mt-6 pt-6 border-t border-hunt-border">
-          <p className="text-hunt-ink-muted text-sm inline-flex items-center gap-1.5">
-            <Smartphone className="h-3.5 w-3.5" />
-            Don&apos;t have the app?{" "}
-            <a
-              href="#"
-              className="text-hunt-accent-ink hover:text-hunt-ink transition-colors font-medium"
-            >
-              Download here
-            </a>
-          </p>
-        </div>
-      </WindowFrame>
-    </div>
+      </div>
+    </DashPanel>
   );
 }
