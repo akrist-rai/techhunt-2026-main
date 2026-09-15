@@ -4,11 +4,10 @@
 // on redeploy/restart and does NOT share state across multiple app
 // instances (horizontally-scaled containers, or true serverless functions
 // that spin up separate processes per invocation). That's an acceptable
-// interim mitigation against naive scripted brute-forcing for a
-// single-instance deployment (which the SSH-challenge infra requirement
-// already pushes this app toward — see explanation.md). If TechHunt ever
-// runs on multiple concurrent app instances, replace this with a shared
-// store (e.g. Upstash/Redis) instead.
+// interim mitigation against naive scripted brute-forcing for this app's
+// current single-instance deployment (see docs/deployment.md). If TechHunt
+// ever runs on multiple concurrent app instances, replace this with a
+// shared store (e.g. Upstash/Redis) instead.
 
 type Bucket = { count: number; resetAt: number };
 

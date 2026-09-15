@@ -1,6 +1,7 @@
 "use client";
 
 import { flagSubmit } from "@/actions/flagSubmit";
+import { bonusFlagSubmit } from "@/actions/bonusFlagSubmit";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { useState } from "react";
@@ -50,7 +51,13 @@ function SubmitButton() {
 // rendered. Passing just the id keeps the answer server-side. See
 // src/app/api/questions/[no]/brief/route.ts for the same rule applied to
 // the briefing download.
-export default function FlagForm({ questionId }: { questionId: string }) {
+export default function FlagForm({
+  questionId,
+  bonus = false,
+}: {
+  questionId: string;
+  bonus?: boolean;
+}) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -67,14 +74,20 @@ export default function FlagForm({ questionId }: { questionId: string }) {
           return;
         }
 
-        const submission = await flagSubmit(questionId, flag);
+        const submission = bonus
+          ? await bonusFlagSubmit(questionId, flag)
+          : await flagSubmit(questionId, flag);
 
         if (submission.error) {
           setMessage(submission.message);
         } else {
           setIsSuccess(true);
-          setMessage("Chapter cleared. Opening the next case file…");
-          router.push("/questions");
+          if (bonus) {
+            setMessage("Solved.");
+          } else {
+            setMessage("Chapter cleared. Opening the next case file…");
+            router.push("/questions");
+          }
         }
       }}
     >

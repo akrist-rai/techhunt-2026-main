@@ -39,12 +39,16 @@ async function updateUser(
 
   if (!dbUser) {
     await db.insert(userTable).values(user);
-    await sendMail(
-      "TechHunt 2026",
-      user.email,
-      "Welcome to the TechHunt",
-      htmlTemplate(user.username, user.email, raw_pass),
-    );
+    try {
+      await sendMail(
+        "TechHunt 2026",
+        user.email,
+        "Welcome to the TechHunt",
+        htmlTemplate(user.username, user.email, raw_pass),
+      );
+    } catch (e) {
+      console.error(`Welcome email failed for ${user.email}`, e);
+    }
   } else {
     await db.update(userTable).set(user).where(eq(userTable.email, user.email));
   }

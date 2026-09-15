@@ -28,6 +28,6 @@ jobs:
           AUTH_SECRET: "ci-placeholder-secret-not-for-real-use"
           NEXT_PUBLIC_LOCKUP_TIME: "0"
           HOST: "http://localhost:3000"
-          SSH_HOST: "localhost"
+          UPLOADTHING_TOKEN: "placeholder"
           GOOGLE_ACCOUNT_EMAIL: "placeholder@example.com"
           GOOGLE_APP_PASSWORD: "placeholder"

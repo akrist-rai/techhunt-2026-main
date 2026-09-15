@@ -1,0 +1,13 @@
+Numbers scrawled on the inside cover of her notebook, like she wanted
+someone else to finish the arithmetic:
+
+p = 1000003
+a = 5
+b = 7
+G = (2, 999998)
+order of G = 998505
+
+curve: y^2 = x^3 + a*x + b (mod p)
+
+Whatever she was building with these, it only makes sense once you have
+both halves of a conversation. The capture is the rest of it.

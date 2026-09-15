@@ -16,11 +16,15 @@ export type ChapterSeed = QuestionInsert & { assets: AssetSeed[] };
 // "11. Epicaricacy" entry, which earlier research read as a missing
 // 11th/finale chapter. But chapter 10's own file ("10. The Endless
 // Whisper") ends with an explicit "flag: Epicaricacy" line — that's a
-// mis-numbering in the index, not a real 11th chapter. Only chapters 0-10
-// are actually drafted; chapter 8 is the one genuine flag/challenge gap.
-// The story's own intro promises "thirteen pieces of the truth" / "thirteen
-// discs," so 2 more chapters beyond these 11 are still entirely unwritten —
-// surfaced below as an explicit synthetic gap row (no: 11), not invented.
+// mis-numbering in the index, not a real 11th chapter.
+//
+// Chapters 0-10 are the original drafted material. Chapter 8's challenge
+// (robots.txt/noscript, see src/app/(dash)/archive/) and chapters 11-12
+// (the finale — see challenges/11-ten-locks-one-key/ and
+// challenges/12-the-confession/) were designed afterward to close the
+// "thirteen pieces of the truth" promise from the intro: 0 is the
+// prologue, 1-10 are ten collected pieces, 11-12 bring the story to a
+// close. Bonus 901/902 remain separate, non-sequential stubs below.
 export const CHAPTERS: ChapterSeed[] = [
   {
     no: 0,
@@ -183,18 +187,32 @@ export const CHAPTERS: ChapterSeed[] = [
     title: "After Laughter Died",
     question:
       "The house doesn't sound the same anymore. No footsteps. No laughter. Just the hum of lights and the ghost of voices that used to wait for me.\n\nSarah left quietly — no door slammed, no goodbye. Just a note on the table, unsigned. Maybe that's what broke me. All my life, I've chased what's hidden behind names, and now I can't stop staring at the ones that aren't there.\n\nI walk old streets again — every locked gate feels like it's waiting for the right whisper. But sometimes, if you knock just right, the walls answer back. She left traces in places neither fully open nor closed — liminal corners where two worlds almost touch. I had to check the thresholds where the builders rest, between the old syntax and the new intelligence.\n\nSarah keeps the kids away now. Says I've lost myself in ghosts. Maybe she's right. But ghosts don't ruin lives — people do. And somewhere, beneath all this static and silence, I can still feel her shadow smiling. Anaya.",
-    flag: null,
+    flag: "Sonder",
     score: 250,
-    assets: [],
+    assets: [
+      {
+        name: "an old listing",
+        url: "/archive/threshold",
+        type: "url",
+        downloadable: false,
+      },
+    ],
   },
   {
     no: 9,
     title: "When Boundaries Break",
     question:
-      "They told me the lines would keep me safe. That boundaries exist for a reason. But lines blur when you stare at them too long, and safety is only a word people use to calm themselves.\n\nShe never respected those lines. She slipped past them in ways I couldn't explain — a name where it didn't belong, a trace hidden inside another. Small things, but they spread. They always spread.\n\nNow I feel it in myself. Thoughts that don't stay where they should. Memories spilling into places they were never meant to touch. I can't tell if I'm following her across those fractures, or if she's been waiting for me on the other side all along.\n\nYou've been given a shell. Somewhere inside it is a file only one account can read — and a binary willing to lend you its name, if you can make it stumble the right way.",
+      "They told me the lines would keep me safe. That boundaries exist for a reason. But lines blur when you stare at them too long, and safety is only a word people use to calm themselves.\n\nShe never respected those lines. She slipped past them in ways I couldn't explain — a name where it didn't belong, a trace hidden inside another. Small things, but they spread. They always spread.\n\nNow I feel it in myself. Thoughts that don't stay where they should. Memories spilling into places they were never meant to touch. I can't tell if I'm following her across those fractures, or if she's been waiting for me on the other side all along.\n\nA binary is waiting for you below — willing to lend you its name, if you can make it stumble the right way. Download it. Run it. Find what it isn't supposed to say.",
     flag: "Disinhibition",
     score: 400,
-    assets: [],
+    assets: [
+      {
+        name: "main",
+        url: "/story-assets/09-when-boundaries-break/main",
+        type: "zip",
+        downloadable: true,
+      },
+    ],
   },
   {
     no: 10,
@@ -206,40 +224,88 @@ export const CHAPTERS: ChapterSeed[] = [
     assets: [],
   },
   {
-    // Synthetic gap marker, not a real drafted chapter — see the note at
-    // the top of this file. Rendered so the "13 pieces of the truth"
-    // promise vs. the 11 chapters actually drafted is visible in the
-    // running site, never silently hidden or filled in with invented lore.
     no: 11,
-    title: "The Unwritten Chapters",
+    title: "Ten Locks, One Key",
     question:
-      '[ORGANIZER TODO] The intro promises "13 pieces of the truth" / "thirteen discs," but only chapters 0 through 10 are drafted in the current story doc. This entry is a placeholder marking that at least 1-2 more chapters need to be written (and chapter 8 still needs its flag/challenge designed) before launch — nothing below this point is canonical.',
-    flag: null,
-    score: 0,
+      "Ten pieces. I have ten pieces of her now, and each one felt like nothing on its own — a word scrawled where I least expected it, dismissed the moment I found it. But I kept them. All of them. And when I finally laid them out side by side, in the order I found them, I realized I hadn't been collecting scraps. I'd been building a key.\n\nTen words. Ten locks. Read only their first letters, in the order I found them, and you'll have what she actually left me — buried under a language even I almost didn't recognize at first.\n\nWhatever this key opens, I don't think it was meant for me. I think it was meant for whoever came looking after I couldn't anymore.",
+    flag: "Hiraeth",
+    score: 350,
+    assets: [
+      {
+        name: "ciphertext.txt",
+        url: "/story-assets/11-ten-locks-one-key/ciphertext.txt",
+        type: "zip",
+        downloadable: true,
+      },
+    ],
+  },
+  {
+    no: 12,
+    title: "Thirteen Pieces",
+    question:
+      "She told me where to look, in the end. Not in words — in a handshake. A conversation between two machines that thought no one was listening, agreeing on a secret the way she and I once agreed on everything without saying it out loud.\n\nI captured it. All of it. The curve they shook hands over was smaller than either of them realized — small enough that I could walk every point on it myself, by hand, until I found the one number that mattered.\n\nWhat's inside, once you've broken that handshake, isn't a location. It's an admission. Mine, not hers. I have to read it before I can decide whether to keep looking, or to finally stop.\n\nThe capture is attached, along with a page from her notebook. Recover the shared secret. Decrypt what's inside. And when you're done — ask yourself if you were ever finding her, or just finding patterns you wanted to see.",
+    flag: "Apophenia",
+    score: 450,
+    assets: [
+      {
+        name: "chapter12.pcap",
+        url: "/story-assets/12-the-confession/chapter12.pcap",
+        type: "zip",
+        downloadable: true,
+      },
+      {
+        name: "notebook_page.txt",
+        url: "/story-assets/12-the-confession/notebook_page.txt",
+        type: "zip",
+        downloadable: true,
+      },
+    ],
+  },
+  {
+    // A real, final, flag-bearing chapter — not a technical placeholder.
+    // Two reasons it exists: (1) userTable.progress has a foreign key into
+    // questionTable.no, so advancing past chapter 12 needs a chapter 13 to
+    // land on or the final flag submission itself fails; (2) the intro's
+    // "13 pieces of the truth" promise reads most literally as 13
+    // flag-bearing chapters, which 1-13 now are exactly.
+    no: 13,
+    title: "What's Left",
+    question:
+      "The confession didn't name a place. It named a feeling — hers, then mine, layered so close together by the end I couldn't tell where one stopped and the other started.\n\nI never filed a report. There was nothing left to report. She wasn't missing. She'd just finally stopped being findable by someone who only knew how to look for patterns.\n\nI closed the file today. Not because I found her. Because I finally understood I wasn't looking for Anaya anymore. I was looking for a reason to keep looking.\n\nThirteen pieces. Thirteen years, maybe, if I'm honest about when this really started. I'm done chasing shadows down a well of my own making. Whatever this feeling is — the quiet after, the first steady breath in a decade — I think it's the last piece I needed. The word for it is written on the case file's final tab, in her handwriting, like she knew exactly how this would end.\n\nSolace.",
+    flag: "Solace",
+    score: 100,
     assets: [],
   },
 ];
 
-// The two "First Fucks" bonus challenges — non-sequential, title-only stubs
-// per the Notion brainstorm doc. Seeded with `no` far outside the main
-// sequential range so the progress gate in flagSubmit.ts never blocks them,
-// and rendered on a separate /questions/bonus route (not the main Act grid).
+// The two "First Fucks" bonus challenges — non-sequential, per the Notion
+// brainstorm doc. Seeded with `no` >= 900, well outside the main sequential
+// range so flagSubmit.ts's progress gate never applies to them — see
+// bonusFlagSubmit.ts, which handles their submissions instead, and
+// src/app/(dash)/questions/bonus/ (not the main Act grid).
 export const BONUS: ChapterSeed[] = [
   {
     no: 901,
     title: "Secret Cookie",
     question:
-      "[STUB] A flag is encrypted and stored in an HTTP cookie. Decrypt it. (Design not yet built — see 'Shree/Abhi ideas' in the source doc.)",
-    flag: null,
+      "A flag is encrypted and stored in an HTTP cookie. Decrypt it — or find a faster way in. Visit the page below to get started.",
+    flag: "Impostor",
     score: 50,
-    assets: [],
+    assets: [
+      {
+        name: "secret cookie",
+        url: "/bonus/secret-cookie",
+        type: "url",
+        downloadable: false,
+      },
+    ],
   },
   {
     no: 902,
     title: "More Terminal",
     question:
-      "[STUB] An nc-accessible service tied to a cronjob that closes the connection every ~5 seconds. Catch what it prints. (A kCTF stub is archived under docs/archive/techhunt-2025/ but is not wired up here.)",
-    flag: null,
+      "An nc-accessible service ticks every 5 seconds and closes every open connection on each tick — but it always says something first. Catch what it prints, and keep catching.\n\nLocal dev: nc localhost 9021\nLive event: see docs/challenges/902-more-terminal.md for the deployed host.",
+    flag: "Vigilance",
     score: 50,
     assets: [],
   },

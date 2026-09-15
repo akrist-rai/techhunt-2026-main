@@ -1,0 +1,766 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\setlength{\headheight}{14pt}
+
+\definecolor{flagred}{RGB}{178,34,52}
+\definecolor{noteblue}{RGB}{31,74,121}
+\definecolor{hintgray}{RGB}{90,90,90}
+
+\newcommand{\flagline}[1]{{\color{flagred}\textbf{Flag:} \texttt{#1}}}
+\newcommand{\actline}[3]{\noindent\textbf{Act #1 \(\cdot\) #2 pts \(\cdot\)} \flagline{#3}\par\vspace{4pt}}
+\newcommand{\mech}{\vspace{6pt}\noindent\textbf{Mechanism \& solve.}\par}
+\newcommand{\hintshead}{\vspace{6pt}\noindent\textbf{Hints (draft).}}
+\newcommand{\verif}{\vspace{6pt}\noindent{\color{noteblue}\textbf{Verified.}}\ }
+
+\titleformat{\section}{\Large\bfseries}{Chapter \thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{TechHunt 2026 --- Organizer Challenge Book}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=noteblue,
+  urlcolor=noteblue,
+  pdftitle={TechHunt 2026 -- Organizer Challenge Book},
+  pdfauthor={TechHunt 2026 Organizing Team}
+}
+
+\title{\bfseries TechHunt 2026\\[4pt]\large Organizer Challenge Book}
+\author{Internal reference --- contains every flag and solution}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\colorbox{flagred!10}{\parbox{0.85\textwidth}{\centering
+\color{flagred}\textbf{Do not distribute this document to participants.}\\
+It contains every flag, every solve path, and every build note. The
+player-facing companion document (\texttt{player-challenge-book.tex}) is
+the one safe to publish.}}
+\end{center}
+
+\vspace{1em}
+\tableofcontents
+\newpage
+
+\section*{How to use this book}
+\addcontentsline{toc}{section}{How to use this book}
+
+One section per chapter, in play order, followed by the two non-sequential
+bonus challenges. Each section gives: the story text as it appears on the
+live site, the intended mechanism and solve path, the seeded flag,
+organizer-facing hints (soft to strong), and what has actually been
+verified versus what still needs a pass before the event. Source of truth
+for everything seeded is \texttt{src/drizzle/seed/content.ts} --- if this
+document and that file ever disagree, the code wins. Flag submission is
+trimmed and case-insensitive (\texttt{src/lib/game/flagMatch.ts}).
+
+\newpage
+
+% Chapters are numbered 0-13 in the story (this is chapter 0); \section's
+% counter starts at 1, so preset it to -1 here and every subsequent
+% \section increments in step with the real chapter numbers.
+\setcounter{section}{-1}
+
+%======================================================================
+\section{Introduction}
+\actline{I}{0}{none --- scene-setter}
+
+\begin{quote}
+\itshape
+Audio Clip 0 (Anaya): ``I'm Anaya, and if you're hearing this, it means I
+trusted you enough to share my trail. You may think this is just a game,
+but the stakes are real. Find the clues I've left, uncover the truth, and
+expose those who hide in the shadows. Be warned: they will try to stop
+you. If you can find the 13 pieces of the truth, the bigger picture will
+be revealed\ldots{} Find me.''
+\end{quote}
+
+No puzzle by design --- the scene-setting prologue. Ungated; every account
+can attempt Chapter 1 immediately.
+
+\newpage
+
+%======================================================================
+\section{The Faceless Archive}
+\actline{I}{100}{Paranoia}
+
+\begin{quote}
+\itshape
+It was late\ldots{} the archives smelled of dust and forgotten cries. My
+eyes fell upon a case file. Not the kind you keep neatly labeled --- no,
+this one had no name, no cover, no face. Just a blank shell. But if only
+I could label it.. find its extension perhaps.
+
+Ten years ago, my classmate Anaya vanished. People wrote it off as a
+ghost story, a whisper swallowed by time. But something about it
+lingered. A trail. A shadow. And then I found them: thirteen discs. Each
+one carried fragments of pain, each one a piece of the path she carved
+before disappearing.
+
+I couldn't let it go. So I followed. I followed across thirteen shadows.
+\end{quote}
+
+\mech
+Players receive a file with no name and no extension. They must identify
+its real file type from its magic bytes/hex signature (a genuine
+\texttt{GIF89a}) and open it as that type. The flag is baked directly into
+the frame as meme-style caption text, lowercase --- a deliberately soft
+Act~I opener, not a layered puzzle.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} names lie --- check the first bytes (magic
+    bytes/hex signature), not the filename.
+  \item \textit{Strong:} those bytes spell \texttt{GIF8}. Open it as one.
+\end{enumerate}
+
+\verif Shipped asset opened directly; confirmed a genuine 498$\times$498
+\texttt{GIF89a} with the flag caption visible.
+
+\textit{Open item:} the repo copy already carries a \texttt{.gif}
+extension --- strip it from the handed-out copy if ``no extension'' is
+meant literally at the venue.
+
+\newpage
+
+%======================================================================
+\section{Lines between the Lost}
+\actline{I}{150}{Lacunae}
+
+\begin{quote}
+\itshape
+The picture looks still, but stillness deceives. Nothing about her was
+ever simple. Every surface hid a trail, every silence concealed a
+pattern. Places leave scars the way people do --- names scattered like
+fragments, waiting to be connected.
+
+Cities. Lines. Paths. You can almost see it when you step back\ldots{}
+the outline of a truth no one else bothered to draw.
+
+She had her favorite places, the quiet corners where the world never
+asked questions. I made a list of them --- each a shadow on the wall. If
+she was anywhere, it would be in one of those places.
+\end{quote}
+
+\mech
+An image plus seven coordinate text files (Ahmedabad, Mumbai, Kochi,
+Patna, Rajasthan, Pune, Dubai). Plotting the named cities traces a shape
+whose outline gives the flag.
+
+\verif Assets shipped and present under \texttt{public/story-assets/02-lines-between-the-lost/}.
+
+\newpage
+
+%======================================================================
+\section{Fragments in Static}
+\actline{I}{150}{Phantasm}
+
+\begin{quote}
+\itshape
+I stayed at the station. Files, photographs, dead ends\ldots{} they
+consumed me. The clock struck past midnight, and yet, I couldn't leave.
+My wife called --- I didn't answer. The file demanded me. Her face
+demanded me. Each piece of data looked the same\ldots{} But when I
+stepped back, the pattern whispered something more --- the answer lies in
+a place where order is born from switches.
+
+She couldn't have strayed far. That was never her way. She clung to the
+familiar, rooted in places that spoke her language. Western streets,
+foreign crowds --- she had no love for them, no trust. Her disdain for
+that world kept her orbit small. Which meant I only had to search the old
+circles, the paths she'd already walked, not too far from me. It has to
+be within Asia.
+
+Tell me, do you ever feel a ghost staring at you from the paper you read?
+
+(Physical challenge --- a printed sheet is handed out at the venue
+alongside the downloadable file below.)
+\end{quote}
+
+\mech
+A physical printed handout plus a downloadable text file
+(\texttt{fragments\_in\_the\_static.txt}) work together --- ``order is
+born from switches'' points at binary; ``within Asia'' narrows a
+geographic/IP-adjacent search space.
+
+\verif Digital asset shipped; physical printout is organizer-side, not in
+this repository.
+
+\newpage
+
+%======================================================================
+\section{Truth In Lies}
+\actline{II}{200}{Anhedonia}
+
+\begin{quote}
+\itshape
+Thirteen. Always thirteen. Thirteen steps in the alley she was last seen.
+Thirteen fingerprints smudged on glass. Thirteen pills scattered in her
+friend's drawer. A pattern\ldots{} or a curse. Sometimes I think the
+world wanted her gone, and I was chosen to unearth her.
+
+They said her trail ended somewhere in the East, but trails don't end
+--- they fade, they shift. What I found wasn't her voice, not exactly,
+but echoes of it --- warped, twisted into nonsense. Words that meant
+nothing until they meant too much. Like someone trying to speak through
+noise, bending language until it became unrecognizable. Each gap between
+the sounds felt deliberate --- like silence itself was carrying her
+message.
+
+Maybe that's what she became --- a ghost written between lines, hidden
+where no one looks. I just hope I can still hear her before the silence
+does.
+\end{quote}
+
+\mech
+A JSFuck-obfuscated payload (\textbf{blocking gap: the writing team's
+payload file was never supplied} --- placeholder asset row only).
+
+\textit{Action needed:} supply the JSFuck payload file before this
+chapter can be verified end to end.
+
+\newpage
+
+%======================================================================
+\section{Broken Light Trails}
+\actline{II}{200}{Oneirophrenia}
+
+\begin{quote}
+\itshape
+The longer I studied her trail, the more certain I felt she had never
+left. The sounds, the pauses\ldots{} they belonged here, to streets I
+knew too well. Not distant. Close.
+
+Her voice circled a place she once loved --- where neon lights still hum
+and machines blink in restless rhythm, swallowing coins and time in
+equal measure. That place was her kind of chaos --- loud enough to hide
+secrets, bright enough to make them look harmless. If there's a key to
+her silence, it's buried somewhere in that glow.
+
+She never spoke straight. Her meaning moved in mirrored steps --- one
+thought hiding behind another, always turning, always folding. And just
+when I thought I had it, she'd shift the tone --- three beats off, like a
+melody slightly out of sync, enough to make you question what you heard.
+
+In the quiet between the noise, I found traces --- faint, almost
+invisible. The kind people overlook, tucked where no one bothers to look
+twice. But that's her way. She leaves her truth in the places most
+forget to check. And I think\ldots{} she's still waiting there.
+
+(Physical challenge --- arcade-themed printout, key: ``Palimpsest'')
+\end{quote}
+
+\mech
+Physical arcade-themed printout; ``mirrored steps'' and ``three beats
+off'' suggest an Affine cipher variant. Intermediate keyword on the
+printout: \texttt{Palimpsest}.
+
+\textit{Action needed:} physical printout QA at the venue --- not
+verifiable from this repository alone.
+
+\newpage
+
+%======================================================================
+\section{The Suffocated Truth}
+\actline{II}{250}{Dissonance}
+
+\begin{quote}
+\itshape
+They told me to stop digging. That some truths deserve the mercy of
+being buried. But I can't. Not when her shadow breathes beneath my skin,
+whispering through every heartbeat that I'm not done yet.
+
+What I found seemed harmless --- a shard of memory, weightless,
+meaningless. But the more I turned it in my hands, the more it unfolded.
+Layers upon layers, stitched together with lies and silence. Each one
+came away like dead skin --- fragile, bitter, alive for only a moment
+before it gave way to the next.
+
+And the deeper I went, the more I realized it wasn't her I was
+uncovering --- it was me. Every peel, every cut, every truth I clawed
+free left me smaller. Hollower. I don't know what waits at the final
+layer\ldots{} but I'm terrified it might be nothing at all.
+\end{quote}
+
+\mech
+A nested archive (\texttt{nested\_archive.7z}) --- four layers of
+compression to peel before reaching plaintext. The final plaintext is
+lowercase \texttt{dissonance}; accepted case-insensitively against the
+seeded \texttt{Dissonance}.
+
+\verif Fully unpacked; four layers confirmed; final plaintext matches.
+
+\newpage
+
+%======================================================================
+\section{A Hollow Equation}
+\actline{II}{250}{Monomania}
+
+\begin{quote}
+\itshape
+The deeper I dig, the less I find her\ldots{} and the more I feel myself
+slipping away.
+
+I thought I was unearthing her secrets, but it's me that's coming apart
+--- layer by layer.
+
+Her traces weren't just hidden. They were arranged --- like she wanted
+to be found, but only by someone willing to lose everything to do it.
+
+Every clue folds in on itself. Every answer points back to me.
+
+I haven't slept in days. The coffee's gone cold, the walls hum with her
+silence. Sarah called again --- I couldn't answer. The kids' voices on
+the machine sound like memories from another life.
+
+Nine times I thought I was close. Nine times the trail turned, cutting
+deeper. Maybe she didn't vanish. Maybe she became the spaces between
+things --- the quiet that waits when the screen goes dark.
+
+Now there's one final piece. Not in the files. Not in the noise.
+Somewhere I have to reach, not search.
+
+The cursor blinks, waiting --- mocking --- asking what I'm really trying
+to find.
+
+When I finally uncover what's left\ldots{} will it be her truth? Or mine?
+
+(last answer: ``nihilism'' --- this chapter's own service must be
+reached, not just downloaded)
+\end{quote}
+
+\mech
+Implies a live, interactive network service (in the spirit of bonus
+902's \texttt{nc} challenge) rather than a static file --- something a
+player connects to and converses with, ending on the word/concept
+``nihilism.''
+
+\textit{Blocking gap:} no service is deployed anywhere yet, locally or
+for the real event.
+
+\newpage
+
+%======================================================================
+\section{After Laughter Died}
+\actline{III}{250}{Sonder}
+
+\begin{quote}
+\itshape
+The house doesn't sound the same anymore. No footsteps. No laughter.
+Just the hum of lights and the ghost of voices that used to wait for me.
+
+Sarah left quietly --- no door slammed, no goodbye. Just a note on the
+table, unsigned. Maybe that's what broke me. All my life, I've chased
+what's hidden behind names, and now I can't stop staring at the ones
+that aren't there.
+
+I walk old streets again --- every locked gate feels like it's waiting
+for the right whisper. But sometimes, if you knock just right, the walls
+answer back. She left traces in places neither fully open nor closed ---
+liminal corners where two worlds almost touch. I had to check the
+thresholds where the builders rest, between the old syntax and the new
+intelligence.
+
+Sarah keeps the kids away now. Says I've lost myself in ghosts. Maybe
+she's right. But ghosts don't ruin lives --- people do. And somewhere,
+beneath all this static and silence, I can still feel her shadow
+smiling. Anaya.
+\end{quote}
+
+\mech
+\texttt{/archive/threshold} is a deliberately old-school static page
+(table layout, \texttt{<font>}/\texttt{<marquee>} --- ``old syntax'')
+whose real content is a raw HTML comment, visible only via View Source,
+pointing at \texttt{/robots.txt}. \texttt{robots.txt} disallows
+\texttt{/archive/new-intelligence} --- crawlers are told to skip it,
+which is exactly why a player should visit it. That page is JS-gated:
+with JavaScript on, a lightly-obfuscated inline script (character-code
+array) overwrites it with a decoy ``AI'' message (``new intelligence'');
+with JavaScript off, the script never runs and the browser falls back to
+a \texttt{<noscript>} block holding the flag in plain text.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} the rendered page isn't the whole page --- check
+    what didn't make it to the screen.
+  \item \textit{Medium:} robots aren't the only ones who read
+    \texttt{robots.txt}.
+  \item \textit{Strong:} whatever that script does, it only runs if you
+    let it. What's on the page underneath it?
+\end{enumerate}
+
+\verif Confirmed via \texttt{tsc}/\texttt{eslint} and directly over HTTP
+against a running dev server --- the HTML comment is present in
+\texttt{/archive/threshold}'s served source, \texttt{robots.txt} serves
+the \texttt{Disallow} entry, and \texttt{/archive/new-intelligence}'s
+\texttt{<noscript>} block (containing ``Flag: Sonder'') is present in the
+server-rendered HTML regardless of JS state. \textbf{Still owed:} one
+manual pass in a real browser with JavaScript actually disabled.
+
+\newpage
+
+%======================================================================
+\section{When Boundaries Break}
+\actline{III}{400}{Disinhibition}
+
+\begin{quote}
+\itshape
+They told me the lines would keep me safe. That boundaries exist for a
+reason. But lines blur when you stare at them too long, and safety is
+only a word people use to calm themselves.
+
+She never respected those lines. She slipped past them in ways I
+couldn't explain --- a name where it didn't belong, a trace hidden
+inside another. Small things, but they spread. They always spread.
+
+Now I feel it in myself. Thoughts that don't stay where they should.
+Memories spilling into places they were never meant to touch. I can't
+tell if I'm following her across those fractures, or if she's been
+waiting for me on the other side all along.
+
+A binary is waiting for you below --- willing to lend you its name, if
+you can make it stumble the right way. Download it. Run it. Find what it
+isn't supposed to say.
+\end{quote}
+
+\mech
+A downloadable ELF binary --- a classic stack buffer-overflow / ret2win
+pwn challenge. \texttt{blur()} reads user input into a 16-byte buffer
+with \texttt{gets()} (no stack protector, compiled \texttt{-no-pie}, so
+all addresses are static). The binary contains thirteen unused functions,
+each named after a word from this chapter's own text, each printing one
+successive character of the flag directly. Chaining all thirteen
+addresses back-to-back after the overflow (each function's own
+\texttt{ret} walks into the next) prints the entire flag.
+
+This used to be a live per-team SSH sandbox instead (one isolated Docker
+container per team). It was the only reason the whole deployment needed
+Docker access at all, just to gate one chapter --- removed in favor of a
+plain download; the exploitation technique is unchanged.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} start like any pwn challenge --- what happens if
+    you give the program more input than it expects?
+  \item \textit{Medium:} find the offset to the saved return address,
+    then look at what functions already exist in the binary
+    (\texttt{nm}, \texttt{objdump -d}).
+  \item \textit{Strong:} there are thirteen functions worth jumping to,
+    not one. Chain all their addresses back-to-back.
+\end{enumerate}
+
+\verif Rebuilt and exploited locally with the documented flags,
+\texttt{docker/techhunt-shell/solve.py} recovers \texttt{disinhibition}
+exactly.
+
+\newpage
+
+%======================================================================
+\section{The Endless Whisper}
+\actline{III}{300}{Epicaricacy}
+
+\begin{quote}
+\itshape
+I told her the world would know. That I had come looking. That if
+anything happened to me, her name would burn through every report, every
+headline. From that day on, her life would be stitched with suspicion
+--- every door a question, every whisper a wound.
+
+But words fade, and people forget. So I made sure the truth wouldn't
+depend on me alone. I taught it to repeat itself --- cold, exact,
+unfeeling. It speaks only in patterns, but anyone who listens closely
+will hear what I meant. Not through words\ldots{} but through design.
+
+I wanted her to feel the kind of suffering I had learned to carry\ldots{}
+to understand it the way I did.
+\end{quote}
+
+\mech
+Genuinely unclear from the text alone. ``Repeat itself --- cold, exact,
+unfeeling\ldots{} speaks only in patterns\ldots{} not through words but
+through design'' could describe several different mechanics (a
+hash/checksum, a repeating waveform, a barcode/QR, a generative pattern)
+and there is no shipped asset to disambiguate.
+
+\textit{Action needed:} the design team must commit to one reading of the
+text and build the corresponding asset.
+
+\newpage
+
+%======================================================================
+\section{Ten Locks, One Key}
+\actline{IV}{350}{Hiraeth}
+
+\begin{quote}
+\itshape
+Ten pieces. I have ten pieces of her now, and each one felt like nothing
+on its own --- a word scrawled where I least expected it, dismissed the
+moment I found it. But I kept them. All of them. And when I finally laid
+them out side by side, in the order I found them, I realized I hadn't
+been collecting scraps. I'd been building a key.
+
+Ten words. Ten locks. Read only their first letters, in the order I
+found them, and you'll have what she actually left me --- buried under a
+language even I almost didn't recognize at first.
+
+Whatever this key opens, I don't think it was meant for me. I think it
+was meant for whoever came looking after I couldn't anymore.
+\end{quote}
+
+\mech
+A meta-puzzle over the game's own history. Key: the first letter of each
+main-story flag, chapters 1--10, in collection order --- \texttt{Paranoia,
+Lacunae, Phantasm, Anhedonia, Oneirophrenia, Dissonance, Monomania,
+Sonder, Disinhibition, Epicaricacy} $\rightarrow$ \texttt{PLPAODMSDE}.
+Decrypting the shipped \texttt{ciphertext.txt} (Vigen\`ere cipher) with
+that key reveals a narrative turn ending in the flag, \texttt{HIRAETH},
+in capitals.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} you've been collecting more than points this
+    whole time.
+  \item \textit{Medium:} ten chapters, ten flags, ten letters. Order
+    matters.
+  \item \textit{Strong:} it's a Vigen\`ere cipher. The key is the first
+    letter of each flag from chapters 1--10, in the order you found
+    them.
+\end{enumerate}
+
+\verif \texttt{challenges/11-ten-locks-one-key/generate.py} produces the
+ciphertext and confirms a round-trip decrypt; \texttt{solve.py}
+independently decrypts the \emph{shipped} asset using only the
+flag-derived key and confirms \texttt{HIRAETH} appears in the output.
+
+\newpage
+
+%======================================================================
+\section{Thirteen Pieces}
+\actline{IV}{450}{Apophenia}
+
+\begin{quote}
+\itshape
+She told me where to look, in the end. Not in words --- in a handshake.
+A conversation between two machines that thought no one was listening,
+agreeing on a secret the way she and I once agreed on everything without
+saying it out loud.
+
+I captured it. All of it. The curve they shook hands over was smaller
+than either of them realized --- small enough that I could walk every
+point on it myself, by hand, until I found the one number that mattered.
+
+What's inside, once you've broken that handshake, isn't a location. It's
+an admission. Mine, not hers. I have to read it before I can decide
+whether to keep looking, or to finally stop.
+
+The capture is attached, along with a page from her notebook. Recover
+the shared secret. Decrypt what's inside. And when you're done --- ask
+yourself if you were ever finding her, or just finding patterns you
+wanted to see.
+\end{quote}
+
+\mech
+The true finale. \texttt{chapter12.pcap} is a synthetic but real,
+checksummed Ethernet/IPv4/TCP capture of a toy-curve ECDH handshake plus
+an AES-GCM payload. \texttt{notebook\_page.txt} gives the curve
+parameters ($p=1000003$, $a=5$, $b=7$, generator $G=(2,999998)$, order of
+$G \approx 998{,}505$) --- not the secret; recovering the private scalar
+is. The curve's small order makes baby-step giant-step recovery
+near-instant (naive brute force finishes in under 1.3s worst case).
+Recovering the shared secret derives an AES-128 key
+($\mathrm{SHA256}(\text{shared}_x)[{:}16]$) that decrypts the capture's
+\texttt{DATA} packet to an HTTP-request-shaped plaintext containing
+\texttt{FLAG: Apophenia} directly. The flag's own meaning --- seeing
+meaningful patterns in effectively-random data --- closes the loop on
+the story's central tension.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} this is a real handshake, captured. Wireshark
+    first.
+  \item \textit{Medium:} the curve is small on purpose. Look up
+    baby-step giant-step.
+  \item \textit{Strong:} once you have the private scalar, ECDH is one
+    more scalar multiplication. Then it's AES-GCM with a key derived
+    from the shared point's $x$-coordinate.
+\end{enumerate}
+
+\verif \texttt{challenges/12-the-confession/generate.py} builds the pcap
+(curve arithmetic sanity-checked, ECDH shared-secret equality confirmed
+both directions, AES-GCM round-trip confirmed) and
+\texttt{challenges/12-the-confession/solve.py} independently parses the
+\emph{shipped} pcap from raw bytes, runs BSGS, and recovers
+\texttt{Apophenia}. All packet checksums confirmed correct via
+\texttt{tcpdump~-v}.
+
+\newpage
+
+%======================================================================
+\section{What's Left}
+\actline{IV}{100}{Solace}
+
+\begin{quote}
+\itshape
+The confession didn't name a place. It named a feeling --- hers, then
+mine, layered so close together by the end I couldn't tell where one
+stopped and the other started.
+
+I never filed a report. There was nothing left to report. She wasn't
+missing. She'd just finally stopped being findable by someone who only
+knew how to look for patterns.
+
+I closed the file today. Not because I found her. Because I finally
+understood I wasn't looking for Anaya anymore. I was looking for a
+reason to keep looking.
+
+Thirteen pieces. Thirteen years, maybe, if I'm honest about when this
+really started. I'm done chasing shadows down a well of my own making.
+Whatever this feeling is --- the quiet after, the first steady breath in
+a decade --- I think it's the last piece I needed. The word for it is
+written on the case file's final tab, in her handwriting, like she knew
+exactly how this would end.
+
+Solace.
+\end{quote}
+
+\mech
+A narrative epilogue with the flag given directly in the closing text
+--- no puzzle mechanism, matching Chapter 1's soft-opener pattern but as
+a closer. Exists for two reasons: it gives the story an actual ending
+after Chapter 12's confession, and it fixes a real bug ---
+\texttt{userTable.progress} has a foreign key into
+\texttt{questionTable.no}, so without a chapter to advance into after
+the story's true final chapter, that last correct submission would fail
+with a database error. \texttt{flagSubmit.ts} now checks whether a next
+chapter exists before advancing \texttt{progress}, and separately checks
+for an existing submission before inserting one.
+
+\verif Exercised end-to-end against a real Postgres instance: solving
+Chapter 12 unlocks Chapter 13; solving Chapter 13 leaves \texttt{progress}
+at 13 (no FK violation) and a second submission attempt returns
+``Already solved'' instead of a server error.
+
+\newpage
+
+%======================================================================
+\section*{Bonus 901 --- Secret Cookie}
+\addcontentsline{toc}{section}{Bonus 901 --- Secret Cookie}
+\noindent\textbf{50 pts, non-sequential \(\cdot\)} \flagline{Impostor}
+
+\vspace{6pt}
+\mech
+\texttt{src/lib/server/secretCookieAuth.ts} is a small, deliberately
+isolated token issuer/verifier --- its own secret, its own cookie
+(\texttt{secret\_cookie}, non-\texttt{httpOnly} on purpose), its own
+compact token format. It never touches the real session system. The
+intentional bug: \texttt{verifyToken()} accepts a token whose header
+claims \texttt{alg: "none"} and returns its payload \emph{without
+checking any signature at all} --- a real, historically common
+JWT-library footgun.
+
+\textbf{Solve:} get the guest cookie at \texttt{/bonus/secret-cookie},
+decode its three base64url segments, forge a new token --- header
+\texttt{\{"alg":"none"\}}, payload \texttt{\{"role":"admin"\}}, empty
+signature --- replace the cookie, reload. The page then shows
+\texttt{role: admin} and the flag.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} three parts, dots between them --- look familiar?
+  \item \textit{Medium:} decode each part as base64. One part names an
+    algorithm.
+  \item \textit{Strong:} what happens if you tell it there's no
+    signature to check?
+\end{enumerate}
+
+\verif Confirmed directly against \texttt{secretCookieAuth.ts}: a
+legitimate HS256 guest token verifies to \texttt{role: guest}; a forged
+\texttt{alg: none} token with \texttt{role: admin} and no signature
+verifies to \texttt{role: admin}; a naively tampered HS256 token (edited
+payload, stale signature) is correctly rejected. The forged-admin path
+was re-confirmed over real HTTP against the running page.
+
+\newpage
+
+%======================================================================
+\section*{Bonus 902 --- More Terminal}
+\addcontentsline{toc}{section}{Bonus 902 --- More Terminal}
+\noindent\textbf{50 pts, non-sequential \(\cdot\)} \flagline{Vigilance}
+
+\vspace{6pt}
+\mech
+\texttt{challenges/902-more-terminal/server.js} --- a small,
+dependency-free Node \texttt{net} TCP server, run in its own container
+(non-root user, no Docker socket, no host access). Every 5 seconds, it
+picks the next position in the flag round-robin (deterministic, not
+random), broadcasts \texttt{chunk N/9: position P is 'X'} to every
+open connection, then closes every connection.
+
+\textbf{Solve:} connect with \texttt{nc} repeatedly; each connection
+open when a tick fires sees one fragment. Round-robin guarantees every
+9th tick repeats, so roughly 9--15 reconnects reveal the whole flag with
+no randomness to fight.
+
+\hintshead
+\begin{enumerate}[leftmargin=2em]
+  \item \textit{Soft:} whatever it prints only lives for a few seconds.
+    Reconnect.
+  \item \textit{Medium:} it's not random --- the same position keeps
+    coming back on a cycle.
+\end{enumerate}
+
+\verif Built and ran the container locally; \texttt{HEALTHCHECK}
+confirmed \texttt{healthy}; connected repeatedly through the container's
+port mapping and observed the round-robin sequence spell
+\texttt{Vigilance} exactly. \textbf{Still owed:} deployment to a real,
+externally-reachable host before the event.
+
+\newpage
+
+\section*{Appendix --- Build \& verification summary}
+\addcontentsline{toc}{section}{Appendix --- Build \& verification summary}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Flag submission is trimmed and case-insensitive
+    (\texttt{flagMatch.ts}) --- resolved a real prior bug where three
+    chapters' own puzzle output was lowercase against a capitalized
+    seeded flag.
+  \item Chapter 9's SSH/Docker sandbox subsystem was removed entirely in
+    favor of a downloadable binary --- no live infra, no per-team
+    provisioning, exploit technique unchanged and re-verified.
+  \item Chapters 11--13 close the ``thirteen pieces of the truth''
+    promise with real, tested mechanisms rather than a placeholder.
+  \item A foreign-key edge case on the story's true final chapter
+    (\texttt{userTable.progress} $\to$ \texttt{questionTable.no}) was
+    found and fixed via a live end-to-end test against a real Postgres
+    instance --- without the fix, every team's final, correct flag
+    submission of the entire event would have failed.
+  \item Both bonus challenges are fully designed, built, and verified
+    locally; \texttt{902} still needs a real deployed host before the
+    event.
+  \item Still open: Chapter 4's JSFuck payload, Chapter 5's physical
+    printout QA, Chapter 7's live service, Chapter 10's puzzle mechanism,
+    and one manual JavaScript-disabled browser pass on Chapter 8.
+\end{itemize}
+
+\end{document}

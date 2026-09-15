@@ -2,38 +2,44 @@
 
 ## Objective
 
-Use the per-team SSH sandbox, inspect the restricted environment, and exploit
-the intended vulnerable setuid binary to read a file available only to its
-privileged identity.
+Download the vulnerable setuid-style binary, exploit its stack buffer
+overflow locally, and hijack control flow to read the flag it holds.
 
 ## Player materials
 
-After reaching chapter 9, the platform provisions an isolated container and
-shows a host, port, `player` username, and generated password. The relevant
-image is `docker/techhunt-shell`; the reference solve is
+The chapter's asset is a compiled ELF binary
+(`docker/techhunt-shell/challenge/main.c`, built per
+[`docs/README.md`](../README.md)'s "Chapter 9 challenge binary" section)
+attached directly to the question in `content.ts` — no live service, no
+per-team provisioning. The reference solve is
 `docker/techhunt-shell/solve.py`.
 
 ## Intended solve
 
-1. SSH as `player` using the supplied port and password.
-2. Enumerate the provided challenge files and permissions.
-3. Analyze the deliberately vulnerable setuid binary.
-4. Trigger its intended boundary/privilege mistake to read the protected
-   flag file.
-5. Submit `Disinhibition` for 400 points.
+1. Download and run the binary locally.
+2. Identify the stack buffer overflow in `blur()` (`gets()` into a 16-byte
+   buffer, no stack protector, `-no-pie`).
+3. Use `nm`/`objdump` to find the thirteen hidden story-word functions'
+   addresses.
+4. Overflow the buffer, overwriting the saved return address with all
+   thirteen addresses chained back-to-back (each function's own `ret`
+   walks into the next).
+5. Read the flag letters printed, and submit `Disinhibition` for 400
+   points.
 
-## Isolation and security requirements
+## Build requirements
 
-Each team must receive a separate constrained container. The web service may
-only invoke the validated sudo Docker wrapper—not Docker group membership or
-the Docker socket. The image must use the documented CPU, memory, PID, and
-port restrictions. SSH provisioning is server-gated until chapter 9.
+Compile with the exact flags in `docs/README.md`
+(`-fno-stack-protector -fno-pie -no-pie -z execstack -O0`) so addresses
+stay static across the whole event — do not rebuild with a different
+toolchain/base image without re-deriving `solve.py`'s hardcoded addresses
+via `nm`.
 
 ## Launch QA
 
-- Build the image on the production ARM64 VM.
-- Complete the reference exploit from an external network.
-- Verify reset/re-provisioning, unique ports, and container cleanup.
-- Verify UFW exposes 22000–22999 and that `SSH_HOST` is the public domain,
-  never `localhost`.
-- Test resource limits with `docker stats` before inviting participants.
+- Build the binary and confirm `solve.py` recovers `disinhibition`
+  end-to-end against a fresh copy.
+- Confirm the binary is attached as a downloadable asset on the live
+  chapter 9 page and that its `ResourceLink` download works.
+- No live infra, isolation, or provisioning to verify — this chapter has
+  no server-side moving parts anymore.

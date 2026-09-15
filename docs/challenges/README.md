@@ -16,12 +16,14 @@ remain authoritative for the live application.
 | 5 | [Broken Light Trails](05-broken-light-trails.md) | Needs physical QA |
 | 6 | [The Suffocated Truth](06-suffocated-truth.md) | Verified |
 | 7 | [A Hollow Equation](07-hollow-equation.md) | Blocked: service absent |
-| 8 | [After Laughter Died](08-after-laughter-died.md) | Blocked: undesigned |
-| 9 | [When Boundaries Break](09-when-boundaries-break.md) | Requires SSH-infra QA |
+| 8 | [After Laughter Died](08-after-laughter-died.md) | Designed — robots.txt / noscript web challenge, needs live-browser QA |
+| 9 | [When Boundaries Break](09-when-boundaries-break.md) | Verified — downloadable binary, no live infra |
 | 10 | [The Endless Whisper](10-endless-whisper.md) | Blocked: mechanism absent |
-| 11 | [The Unwritten Chapters](11-unwritten-chapters.md) | Placeholder |
-| 901 | [Secret Cookie](901-secret-cookie.md) | Stub |
-| 902 | [More Terminal](902-more-terminal.md) | Stub |
+| 11 | [Ten Locks, One Key](11-ten-locks-one-key.md) | Verified — Vigenère meta-cipher over collected flags |
+| 12 | [Thirteen Pieces](12-thirteen-pieces.md) | Verified — toy-curve ECDH + AES-GCM pcap |
+| 13 | [What's Left](13-whats-left.md) | Verified — narrative epilogue, also fixes a progress-FK edge case |
+| 901 | [Secret Cookie](901-secret-cookie.md) | Verified — JWT `alg:none` privilege escalation |
+| 902 | [More Terminal](902-more-terminal.md) | Verified locally — isolated TCP service, needs live deployment |
 
 Do not distribute this directory to participants: it contains flags and
 direct solution paths.

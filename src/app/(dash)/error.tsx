@@ -3,7 +3,7 @@
 import { WindowFrame } from "@/components/ui/window-frame";
 
 // Route-group error boundary for everything behind auth (/questions,
-// /scoreboard, /rasputin, /admin). Also the safety net for a session that
+// /scoreboard, /resources, /admin). Also the safety net for a session that
 // went bad mid-request (expired between middleware's check and the page's
 // own auth() call) — offers logout as a recovery path alongside retry.
 export default function Error({

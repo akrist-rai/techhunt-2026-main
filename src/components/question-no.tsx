@@ -7,7 +7,6 @@ import { Question } from "@/types/General";
 import { eq } from "drizzle-orm";
 import FlagForm from "./FlagForm";
 import StoryTodoBanner from "./story-todo-banner";
-import SshAccessPanel from "./ssh-access-panel";
 import { getActForQuestion } from "@/config/acts";
 
 function resourceKind(type: string) {
@@ -18,8 +17,8 @@ function resourceKind(type: string) {
 }
 
 // One chapter, one fixed box: title + points, then whatever this chapter
-// actually hands you to work with (a download, an SSH sandbox, an audio
-// clip — never invented filler when there's nothing), then the flag form
+// actually hands you to work with (a download, an audio clip — never
+// invented filler when there's nothing), then the flag form
 // pinned at the bottom. No split resource panel, no resizable layout — the
 // window's size is fixed (see DashPanel); everything in here scrolls
 // instead of pushing the box around.
@@ -27,8 +26,9 @@ export default async function QuestionPanel(props: {
   question: Question;
   attempt: boolean;
   solved: boolean;
+  bonus?: boolean;
 }) {
-  const { question, attempt, solved } = props;
+  const { question, attempt, solved, bonus = false } = props;
   const act = getActForQuestion(question.no);
 
   const downloadableAssets = question.assets?.filter(
@@ -51,22 +51,25 @@ export default async function QuestionPanel(props: {
   const hasHandout =
     !!question.question ||
     (downloadableAssets && downloadableAssets.length > 0) ||
-    !!transcript ||
-    question.no === 9;
+    !!transcript;
 
   return (
     <DashPanel
-      label={`CH.${question.no} — ${act.label.toUpperCase()}`}
+      label={
+        bonus
+          ? `BONUS ${question.no} — SIDE TRACK`
+          : `CH.${question.no} — ${act.label.toUpperCase()}`
+      }
       footer={
         attempt && question.flag ? (
-          <FlagForm questionId={question.id} />
+          <FlagForm questionId={question.id} bonus={bonus} />
         ) : attempt && !question.flag ? (
           <p className="text-sm text-hunt-ink-muted font-mono">
             No flag to submit yet &mdash; see the note below.
           </p>
         ) : solved ? (
           <p className="text-sm text-hunt-ink-muted font-mono">
-            &#10003; Chapter cleared.
+            &#10003; {bonus ? "Solved." : "Chapter cleared."}
           </p>
         ) : null
       }
@@ -74,7 +77,9 @@ export default async function QuestionPanel(props: {
       <div className="flex items-center gap-2">
         <span
           className="inline-block h-2 w-2 rounded-full shrink-0"
-          style={{ background: `var(${act.accentVar})` }}
+          style={{
+            background: bonus ? "var(--hunt-accent)" : `var(${act.accentVar})`,
+          }}
         />
         <div className="flex items-baseline gap-2 min-w-0">
           <span className="text-xl font-display font-bold text-hunt-ink opacity-50 shrink-0">
@@ -140,8 +145,6 @@ export default async function QuestionPanel(props: {
             questionNumber={question.no.toString()}
           />
         )}
-
-        {question.no === 9 && <SshAccessPanel />}
 
         {!hasHandout && (
           <p className="rounded-sm border border-dashed border-hunt-border px-3 py-4 text-center text-xs font-mono text-hunt-ink-muted">

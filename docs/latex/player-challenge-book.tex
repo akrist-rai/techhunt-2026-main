@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\definecolor{accent}{RGB}{8,71,196}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{TechHunt 2026}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={TechHunt 2026 -- Player Rulebook},
+  pdfauthor={TechHunt 2026 Organizing Team}
+}
+
+\title{\bfseries\color{accent} TechHunt 2026\\[6pt]\Large Find Anaya}
+\author{Player Rulebook}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{quote}
+\itshape
+``I'm Anaya, and if you're hearing this, it means I trusted you enough to
+share my trail. You may think this is just a game, but the stakes are
+real. Find the clues I've left, uncover the truth, and expose those who
+hide in the shadows. Be warned: they will try to stop you. If you can
+find the 13 pieces of the truth, the bigger picture will be revealed\ldots{}
+Find me.''
+\end{quote}
+
+\vspace{0.5em}
+\noindent Ten years ago, a student named Anaya vanished. What follows is
+someone else's decade-long search for her --- told one chapter at a time,
+each one a case file, each one hiding a piece of the truth. Thirteen
+pieces, if you can find them all.
+
+\tableofcontents
+
+\section{What this is}
+
+TechHunt 2026 is a 13-chapter detective-noir CTF (Capture the Flag). Each
+chapter is a piece of a first-person case file, and each one hides a
+\emph{flag} --- a single word --- that you find by solving whatever the
+chapter throws at you: a hidden file, a cipher, a piece of code, a
+physical clue at the venue, or something else entirely. Chapters unlock
+in order: solve one to open the next.
+
+Every flag in this event is the name of an emotion or psychological
+state. That's the only formatting rule you need to remember --- there is
+no \texttt{techhunt\{\ldots\}} wrapper, and submission is
+case-insensitive, so don't lose time second-guessing capitalization.
+
+\section{How to play}
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item Log in at the event portal. You'll land on your current chapter.
+  \item Read the case file. Every chapter gives you everything you need
+    --- a download, an image, an audio clip, a physical handout, or a
+    link --- somewhere in its ``Evidence locker.''
+  \item Solve it, find the flag, submit it.
+  \item Correct answer $\Rightarrow$ the next chapter unlocks
+    immediately. Wrong answer $\Rightarrow$ try again; there's no
+    penalty for a wrong guess beyond a short cooldown if you're
+    submitting very rapidly.
+\end{enumerate}
+
+\noindent Track your progress and everyone else's on the live
+scoreboard. Points are awarded on a harmonic-decrement curve --- the
+earlier your team solves a chapter relative to the field, the more it's
+worth, so speed matters, not just correctness.
+
+\section{The four Acts}
+
+The thirteen chapters are grouped into four Acts, roughly increasing in
+difficulty as the story deepens:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Act} & \textbf{What to expect} \\
+\midrule
+I --- The Archive & Opening chapters. Some of these don't need a laptop
+  at all --- look closely at what's physically in front of you before
+  reaching for a tool. \\
+II --- The Unraveling & The trail gets more technical. Files, ciphers,
+  and code start doing more of the talking. \\
+III --- The Static & Real systems, real vulnerabilities. Expect to write
+  a script or two. \\
+IV --- The Confession & The finale. Everything you've collected so far
+  starts to matter again. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Side Tracks (bonus challenges)}
+
+Two additional challenges sit outside the main sequence --- not gated by
+your progress, worth their own points, solvable in any order and at any
+time during the event. Find them under ``Side Tracks'' once you're logged
+in. They don't block or unlock anything in the main story; they're just
+there if you want more.
+
+\section{Rules of engagement}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Attack the challenges, not the platform. Anything not explicitly
+    part of a chapter's puzzle --- the login system, the scoreboard, other
+    teams' accounts, the hosting infrastructure itself --- is off limits.
+    If you think you've found a bug in the platform rather than a
+    chapter, report it to an organizer instead of exploiting it.
+  \item Don't share flags, solutions, or write-ups with other teams
+    during the event.
+  \item Anything explicitly marked as a downloadable file is yours to
+    run and inspect locally --- that's expected, not a violation.
+  \item If a chapter gives you a live service to connect to, connect to
+    it as instructed. Don't scan or attack infrastructure beyond what
+    the chapter itself points you at.
+  \item Organizer decisions on scoring and disputes are final.
+\end{itemize}
+
+\section{Getting help}
+
+Stuck? Each chapter's help desk channel is announced at the event. A soft
+hint costs nothing to ask for; we'd rather you ask than stall.
+
+\newpage
+\section*{Contributors}
+\addcontentsline{toc}{section}{Contributors}
+
+\noindent This event was built by:
+
+\begin{center}
+\begin{tabularx}{0.8\textwidth}{Xl}
+\toprule
+\textbf{Name} & \textbf{Role} \\
+\midrule
+\emph{(add name)} & Challenge design \\
+\emph{(add name)} & Challenge design \\
+\emph{(add name)} & Platform / infrastructure \\
+\emph{(add name)} & Story \& writing \\
+\emph{(add name)} & Art \& design \\
+\emph{(add name)} & Event operations \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{1em}
+\noindent \textit{Fill in this table with the real 2026 organizing team
+before publishing --- see \texttt{docs/README.md} for how this document
+is built and where to update it.}
+
+\end{document}

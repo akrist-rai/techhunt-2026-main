@@ -60,10 +60,12 @@ chapter 11's placeholder is worth 0). Bonus stubs add another 100 (50 +
 *n* is what unlocks chapter *n+1* (`user.progress`, checked in
 [`src/actions/flagSubmit.ts`](../src/actions/flagSubmit.ts)).
 
-**Flag submission is an exact, case-sensitive string match** (`question.flag
-!== flag`, no trimming, no normalization, no `techhunt{...}` wrapper
-format). Keep that in mind reading the QA findings below — it's the root
-cause of three separate bugs found while verifying these chapters.
+**Flag submission is trimmed and case-insensitive** (`flagMatches()` in
+[`src/lib/game/flagMatch.ts`](../src/lib/game/flagMatch.ts) — no
+`techhunt{...}` wrapper format, but stray whitespace and capitalization
+differences from a puzzle's own lowercase output are forgiven). This
+resolved the casing mismatches previously found in chapters 1, 6, and 9
+during QA; see Appendix A for that history.
 
 ---
 
@@ -402,11 +404,11 @@ for capitalization* (see QA finding below).
    you to the next wrapper, not the truth — keep going until what's left
    is plain, readable text."
 
-**⚠️ QA finding (see appendix):** the archive's real payload decompresses
-to lowercase `dissonance`; the seeded flag in `content.ts` is
-`Dissonance`. Since flag comparison is exact-match case-sensitive, a
-player who reads the file correctly and types exactly what they see
-**will be told they're wrong.**
+**Note:** the archive's real payload decompresses to lowercase
+`dissonance`; the seeded flag in `content.ts` is `Dissonance`. Flag
+comparison is case-insensitive (`flagMatch.ts`), so a player who reads the
+file correctly and types exactly what they see is accepted — this was a
+QA finding before that fix landed; see Appendix A.
 
 ---
 
@@ -450,7 +452,7 @@ event infra.
 
 **The challenge (inferred from text):** "somewhere I have to *reach*, not
 search… the cursor blinks, waiting" strongly implies a **live, interactive
-network service** (in the spirit of chapter 9's `nc`/SSH challenge) rather
+network service** (in the spirit of bonus 902's `nc` challenge) rather
 than a static file — something a player connects to and converses with,
 ending on the word/concept "nihilism."
 
@@ -469,7 +471,7 @@ above can't be verified until the service is built.
 
 ## Chapter 8 — After Laughter Died
 
-**Act III · 250 pts · Flag: none (`null`)** · **Status: 🔴 Gap — no challenge designed**
+**Act III · 250 pts · Flag: `Sonder`** · **Status: ✅ Designed — robots.txt / noscript web challenge**
 
 **Story:**
 > The house doesn't sound the same anymore. No footsteps. No laughter.
@@ -493,18 +495,31 @@ above can't be verified until the service is built.
 > beneath all this static and silence, I can still feel her shadow
 > smiling. Anaya.
 
-**No hint is written here on purpose.** Per this project's own rule
-(`content.ts`'s header comment, `story-todo-banner.tsx`): the narrative is
-finished and canonical, but **no flag or challenge mechanism has ever been
-designed** for this chapter. Inventing a puzzle to hint at would be
-inventing lore that doesn't exist yet. The line "thresholds where the
-builders rest, between the old syntax and the new intelligence" reads like
-it's gesturing at something (an API boundary? something LLM-adjacent?) but
-until the challenge team actually designs it, any hint written from that
-alone would be a guess presented as fact.
+**Assets:** links to `/archive/threshold`
+(`src/app/(dash)/archive/threshold/page.tsx`).
 
-**Action needed:** full challenge design (mechanism + flag), not just a
-hint.
+**The challenge:** builds directly on "the thresholds where the builders
+rest, between the old syntax and the new intelligence." `/archive/threshold`
+is a deliberately old-school static page (table layout, `<font>`/`<marquee>`
+— "old syntax") whose real content is a raw HTML comment, only visible via
+View Source, pointing at `/robots.txt`. `robots.txt` disallows
+`/archive/new-intelligence` — crawlers are told to skip it, which is exactly
+why a player should visit it. That page is JS-gated: with JavaScript on, a
+lightly-obfuscated inline script overwrites it with a decoy "AI" message
+("new intelligence"); with JavaScript off, the script never runs and the
+browser falls back to a `<noscript>` block holding the flag in plain text.
+
+**Verified:** confirmed via `tsc`/`eslint`, and directly over HTTP against
+a running dev server — the HTML comment is present in `/archive/threshold`'s
+served source, `/robots.txt` serves the `Disallow` entry, and
+`/archive/new-intelligence`'s `<noscript>` block (containing "Flag: Sonder")
+is present in the server-rendered HTML regardless of JS state (native
+browser behavior — the server always emits it; only the browser's own
+scripting state decides whether it's displayed). Full manual browser QA
+with JavaScript actually disabled is still owed before the live event — see
+`docs/challenges/08-after-laughter-died.md`.
+
+**Hints (draft):** see `docs/challenges/08-after-laughter-died.md`.
 
 ---
 
@@ -530,29 +545,37 @@ hint.
 > account can read — and a binary willing to lend you its name, if you
 > can make it stumble the right way.
 
-**Assets:** a real, per-team SSH shell (`src/actions/sshProvision.ts`,
-`docker/techhunt-shell/`) — not a downloadable file.
+**Assets:** a downloadable ELF binary (`docker/techhunt-shell/challenge/main.c`,
+compiled per `docs/README.md`'s "Chapter 9 challenge binary" section) —
+players download it and exploit it locally. No live service, no
+per-team provisioning; the old SSH/Docker sandbox subsystem was removed
+(see `explanation.md`) because it was the single reason this whole app
+couldn't run on a plain serverless host, for one 400-point chapter.
 
 **The challenge:** a classic stack buffer-overflow / ret2win pwn
-challenge. `/challenge/main`'s `blur()` reads user input into a 16-byte
-buffer with `gets()` (no stack protector, compiled `-no-pie`, so all
-addresses are static). The binary contains **thirteen unused functions**,
-each named after a word straight from this chapter's own text
-(`boundaries`, `lines`, `traces`, `fractures`, `memories`, `waiting`,
-`touch`, `belong`, `hidden`, `things`, `feel`, `stay`, `tell`) — each one
-opens the setuid-owned, mode-400 `ans.txt` (unreadable directly by the
-`player` account) and prints one successive character of the flag.
+challenge. `blur()` reads user input into a 16-byte buffer with `gets()`
+(no stack protector, compiled `-no-pie`, so all addresses are static). The
+binary contains **thirteen unused functions**, each named after a word
+straight from this chapter's own text (`boundaries`, `lines`, `traces`,
+`fractures`, `memories`, `waiting`, `touch`, `belong`, `hidden`, `things`,
+`feel`, `stay`, `tell`) — each one now `printf`s one successive character
+of the flag directly (baked into the binary itself, since there's no
+setuid/multi-user privilege boundary to hide behind on a player's own
+machine — the old build hid these letters behind a mode-400 `ans.txt` only
+the setuid binary could read; that indirection doesn't do anything useful
+once the binary itself is fully in the player's hands, so it's gone).
 Chaining all thirteen addresses back-to-back after the overflow (each
 function's own `ret` walks into the next) prints the entire flag, one
-letter per line.
+letter per line — identical exploitation technique to the original,
+minus the OS-level plumbing.
 
-**Verified — actually exploited it live over SSH** (see
-`docker/techhunt-shell/solve.py`, and `explanation.md` §5): logged in as
-`player`, confirmed `cat ans.txt` is denied, pulled the 13 function
-addresses via `nm`, sent a payload of 24 bytes of padding followed by all
-13 addresses. Output was `Letter: d`, `Letter: i`, `Letter: s`… spelling
-**"disinhibition"** exactly (lowercase) — see QA finding below re: casing
-vs. the seeded flag `Disinhibition`.
+**Verified — exploited it locally** (see
+`docker/techhunt-shell/solve.py`, updated for the local-binary flow):
+pulled the 13 function addresses via `nm`, sent a payload of 24 bytes of
+padding followed by all 13 addresses on stdin. Output was `Letter: d`,
+`Letter: i`, `Letter: s`… spelling **"disinhibition"** exactly (lowercase)
+— matches the seeded flag `Disinhibition` case-insensitively (see
+`flagMatch.ts`).
 
 **Hints (draft):**
 1. *Soft:* "You have a real shell — start like any pwn challenge: what's
@@ -567,10 +590,6 @@ vs. the seeded flag `Disinhibition`.
    thirteen, and their names aren't random either. Chain all of their
    addresses back-to-back after your overflow; each one's own `ret`
    carries you straight into the next."
-
-**⚠️ QA finding (see appendix):** the exploit prints lowercase
-`disinhibition`; the seeded flag in `content.ts` is `Disinhibition`. Same
-case-sensitivity issue as chapter 6.
 
 ---
 
@@ -618,38 +637,134 @@ any stronger hint is written or an asset is built — everything past Hint
 
 ---
 
-## Chapter 11 — The Unwritten Chapters *(synthetic placeholder)*
+## Chapter 11 — Ten Locks, One Key
 
-**Act IV · 0 pts · No flag** · **Status: 🔴 Gap by design**
+**Act IV · 350 pts · Flag: `Hiraeth`** · **Status: ✅ Designed**
 
-Not a real chapter. `content.ts` inserts this row on purpose so the site
-visibly shows the "13 pieces of the truth" promise (chapter 0's own audio)
-against what's actually drafted (chapters 0–10, eleven pieces). At least
-1–2 more chapters need to be written to close that gap — nothing about
-their story, mechanism, or flag exists yet, so nothing is documented here
-beyond the fact that it's owed.
+**Story:**
+> Ten pieces. I have ten pieces of her now, and each one felt like
+> nothing on its own — a word scrawled where I least expected it,
+> dismissed the moment I found it. But I kept them. All of them. And
+> when I finally laid them out side by side, in the order I found them,
+> I realized I hadn't been collecting scraps. I'd been building a key.
+>
+> Ten words. Ten locks. Read only their first letters, in the order I
+> found them, and you'll have what she actually left me — buried under
+> a language even I almost didn't recognize at first.
+>
+> Whatever this key opens, I don't think it was meant for me. I think it
+> was meant for whoever came looking after I couldn't anymore.
+
+**Assets:** `ciphertext.txt` — a Vigenère cipher.
+
+**The challenge:** a meta-puzzle over the game's own history. The key is
+the first letter of each main-story flag, chapters 1-10, in collection
+order: `Paranoia, Lacunae, Phantasm, Anhedonia, Oneirophrenia, Dissonance,
+Monomania, Sonder, Disinhibition, Epicaricacy` → `PLPAODMSDE`. Decrypting
+the shipped ciphertext with that key reveals a narrative turn (Anaya left
+voluntarily; the real final piece is "inside a handshake nobody thought to
+verify," foreshadowing chapter 12) ending in the flag, `HIRAETH`, in caps.
+
+**Verified:** `challenges/11-ten-locks-one-key/generate.py` produces the
+ciphertext and confirms a round-trip decrypt matches the source plaintext;
+`challenges/11-ten-locks-one-key/solve.py` independently decrypts the
+*shipped* asset using only the flag-derived key and confirms `HIRAETH`
+appears in the output. Full detail: `docs/challenges/11-ten-locks-one-key.md`.
+
+---
+
+## Chapter 12 — Thirteen Pieces
+
+**Act IV · 450 pts · Flag: `Apophenia`** · **Status: ✅ Designed**
+
+**Story:**
+> She told me where to look, in the end. Not in words — in a handshake.
+> A conversation between two machines that thought no one was listening,
+> agreeing on a secret the way she and I once agreed on everything
+> without saying it out loud.
+>
+> I captured it. All of it. The curve they shook hands over was smaller
+> than either of them realized — small enough that I could walk every
+> point on it myself, by hand, until I found the one number that
+> mattered.
+>
+> What's inside, once you've broken that handshake, isn't a location.
+> It's an admission. Mine, not hers. I have to read it before I can
+> decide whether to keep looking, or to finally stop.
+>
+> The capture is attached, along with a page from her notebook. Recover
+> the shared secret. Decrypt what's inside. And when you're done — ask
+> yourself if you were ever finding her, or just finding patterns you
+> wanted to see.
+
+**Assets:** `chapter12.pcap` (synthetic but real, checksummed
+Ethernet/IPv4/TCP capture of a toy-curve ECDH handshake + an AES-GCM
+payload) and `notebook_page.txt` (the curve parameters, in-story).
+
+**The challenge:** the true finale. A small-order elliptic curve (order
+≈ 998,505) makes the ECDH private scalar recoverable by baby-step
+giant-step in milliseconds (or even naive brute force, under ~1.3s worst
+case). Recovering it gives the shared secret, and thus the AES-128 key
+(`SHA256(shared_x)[:16]`) used to encrypt the `DATA` packet's payload — an
+HTTP-request-shaped plaintext containing `FLAG: Apophenia` directly. The
+flag's own meaning (seeing meaningful patterns in effectively-random data)
+closes the loop on the whole story's central tension: a decade spent
+finding patterns that may or may not have ever meant what he thought.
+
+**Verified:** `challenges/12-the-confession/generate.py` builds the pcap
+(curve arithmetic sanity-checked, ECDH shared-secret equality confirmed
+both directions, AES-GCM round-trip confirmed) and
+`challenges/12-the-confession/solve.py` independently parses the *shipped*
+pcap file from raw bytes, runs BSGS, and recovers `Apophenia` — confirmed
+via `tcpdump -v` that all packet checksums are correct. Full detail:
+`docs/challenges/12-thirteen-pieces.md`.
+
+---
+
+## Chapter 13 — What's Left
+
+**Act IV · 100 pts · Flag: `Solace`** · **Status: ✅ Designed (epilogue)**
+
+A narrative epilogue with the flag given directly in the closing text —
+no puzzle mechanism, matching chapter 0/1's soft-opener pattern but as a
+closer instead. Exists for two reasons: it gives the story an actual
+ending after chapter 12's confession, and it fixes a real bug —
+`userTable.progress` has a foreign key into `questionTable.no`, so
+without a chapter to advance into after solving the story's true final
+chapter, that last correct submission would fail with a database error.
+`flagSubmit.ts` now checks whether a next chapter exists before advancing
+`progress`, and separately checks for an existing submission before
+inserting a new one (needed because that final chapter's `progress` no
+longer advances past it, so the original "progress moved on" guard
+against re-submission no longer applies there specifically). Full detail:
+`docs/challenges/13-whats-left.md`.
 
 ---
 
 ## Bonus challenges ("First Fucks")
 
-Non-sequential, title-only stubs from the source brainstorm doc — not
-gated by the main chapter progression, and not yet implemented as real
-challenges.
+Non-sequential — not gated by the main chapter progression, and not
+counted in the main-story total. Submitted via `bonusFlagSubmit.ts`
+(the sequential progress gate in `flagSubmit.ts` would reject them
+outright, since `no >= 900` never equals a team's `progress`), at
+`src/app/(dash)/questions/bonus/`.
 
-### Secret Cookie — 50 pts · 🔴 Gap
-Brainstorm note: *"take a flag, encrypt it, store it in a cookie, let them
-decrypt it."* No cipher/encoding was ever chosen.
+### Secret Cookie — 50 pts · ✅ Designed
+JWT `alg:none` privilege escalation against a small, deliberately
+isolated demo route (`/bonus/secret-cookie`) — own secret, own cookie,
+never the real session system. Flag: `Impostor`. Full detail:
+`docs/challenges/901-secret-cookie.md`.
 **Hint (draft, generic):** "Check what your browser is already holding
 onto for this site — a cookie doesn't have to be just a session token."
 
-### More Terminal — 50 pts · 🔴 Gap (not wired into this app)
-Brainstorm note: an `nc`-accessible service tied to a cronjob that closes
-the connection roughly every 5 seconds; catch what it prints before it
-does. A kCTF stub exists in [`archive/techhunt-2025/`](archive/techhunt-2025/)
-but is
-explicitly out of scope for this site (website-only decision — see
-`explanation.md` §5 and README's "What's not built here").
+### More Terminal — 50 pts · ✅ Designed (needs live deployment)
+An isolated, dependency-free Node TCP service
+(`challenges/902-more-terminal/`) round-robins through the flag's
+characters on a 5-second tick, broadcasting to and then disconnecting
+every open connection. Flag: `Vigilance`. Built, containerized, and
+verified locally (health check confirmed `healthy`, full flag recovered
+by reconnecting across several ticks) — still needs an actual deployed
+host before the event; see `docs/challenges/902-more-terminal.md`.
 **Hint (draft, generic):** "Whatever it prints only lives for a few
 seconds before the connection dies. You need to be capturing output the
 instant you connect, not polling slowly and hoping."
@@ -663,54 +778,64 @@ assets while writing this document, not by inspection alone. They're bugs
 or open decisions, not narrative gaps — worth the team's attention before
 launch.
 
-1. **Systemic case-sensitivity risk across at least 3 chapters.**
-   `flagSubmit.ts` does an exact, case-sensitive string comparison
-   (`question.flag !== flag`). But in every chapter where the flag is
-   *read directly off the puzzle's own output* rather than typed from
-   memory, that output is **lowercase**, while the seeded flag in
-   `content.ts` is **capitalized**:
-   - Ch. 1: the GIF's own caption text reads `paranoia` — seeded flag is
-     `Paranoia`.
-   - Ch. 6: the fully-unpacked archive's plaintext is `dissonance` —
-     seeded flag is `Dissonance`.
-   - Ch. 9: the pwn exploit's own output spells `disinhibition` — seeded
-     flag is `Disinhibition`.
-
-   A player who solves any of these three correctly and types exactly
-   what they see **will be marked wrong**. Two ways to fix, either works:
-   - Make `flagSubmit.ts`'s comparison case-insensitive
-     (`question.flag?.toLowerCase() !== flag.toLowerCase()`), or
-   - Decide on one canonical casing and instruct players explicitly (e.g.
-     "flags are case-insensitive" / "always capitalize the first letter")
-     on the questions page.
-
-   This document doesn't change any code — flagging it for the team to
-   decide and apply.
+1. **Systemic case-sensitivity risk across at least 3 chapters — ✅ fixed.**
+   In every chapter where the flag is *read directly off the puzzle's own
+   output* rather than typed from memory, that output is **lowercase**,
+   while the seeded flag in `content.ts` is **capitalized** (Ch. 1's GIF
+   caption `paranoia` vs. seeded `Paranoia`; Ch. 6's unpacked archive
+   `dissonance` vs. seeded `Dissonance`; Ch. 9's pwn output `disinhibition`
+   vs. seeded `Disinhibition`). This was originally a real bug — flag
+   submission was an exact, case-sensitive comparison, so a player who
+   solved any of these correctly and typed exactly what they saw would be
+   marked wrong. It's since been fixed: `flagSubmit.ts` now calls
+   `flagMatches()` ([`src/lib/game/flagMatch.ts`](../src/lib/game/flagMatch.ts)),
+   which trims and lowercases both sides before comparing. No further
+   action needed.
 
 2. **Chapter 1's asset already has a `.gif` extension**, which undercuts
    the "no name, no extension — find its type" framing in the story text.
    If that's meant to be a real step for players, the handed-out copy
    needs to be renamed/stripped before the event.
 
-3. **Chapters 4, 5, 7, 8, 10 have no real asset or service to verify
+3. **Chapters 4, 5, 7, 10 have no real asset or service to verify
    against** — every hint for those is inferred from narrative text only
    and needs a look from the challenge-design team before it's trusted.
    (Full detail in each chapter's section above.)
+
+4. **`userTable.progress`'s foreign key into `questionTable.no` would have
+   broken the game's actual final flag submission — ✅ fixed.** Solving
+   the story's real last chapter always advanced `progress` to
+   `question.no + 1` unconditionally; with no chapter seeded at that
+   number (true for whatever the last chapter is, and only ever exposed
+   once chapters 11-13 got real flags — chapter 11 used to be a
+   permanently-flagless placeholder that silently absorbed this), that
+   update violated the foreign key and the transaction failed, surfacing
+   as a generic "server error" on a team's last, correct submission of
+   the entire event. `flagSubmit.ts` now only advances `progress` when a
+   next chapter actually exists, and separately checks for an existing
+   submission before inserting one (needed since the final chapter's
+   `progress` no longer moves past it, so re-visiting its flag form and
+   resubmitting is possible — now returns "Already solved" instead of a
+   database error). Caught and fixed via a live test against a real
+   Postgres instance, exercising `flagSubmit` end-to-end through chapters
+   8, 9, 11, 12, and 13 in sequence.
 
 ## Appendix B — Everything still owed before launch
 
 Carried forward from `explanation.md` §8, for one-stop visibility:
 
-- Chapter 8's flag/challenge — undesigned.
-- 1–2 more chapters beyond 10 — the story promises 13, only 11 exist.
 - Chapter 4's JSFuck payload file — never supplied.
 - Chapter 7's live service — not deployed anywhere yet.
 - Chapter 5's physical printout — not in this repo; hints here are
   unverified against it.
 - Chapter 10's actual puzzle mechanism — needs the design team to commit
   to one reading of the text.
-- Bonus challenges — title-only stubs, not designed.
-- The 3-chapter flag-casing bug in Appendix A above.
+- Bonus 902 ("More Terminal") — designed and verified locally, but not
+  deployed to a real host yet; `content.ts`'s question text still only
+  documents the local dev connection string.
+- Chapter 8's `/archive/new-intelligence` noscript flow — needs one
+  manual pass in a real browser with JavaScript actually disabled, not
+  just confirmed via server-rendered HTML.
 
 ---
 

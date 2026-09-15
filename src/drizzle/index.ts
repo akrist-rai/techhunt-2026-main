@@ -10,8 +10,7 @@ const connectionString = process.env.DATABASE_URL!;
 // serverless — see docs/deployment.md — so one pool for the process's
 // whole lifetime is the right model). The postgres.js default of 10 is
 // tight for login/scoreboard bursts; 20 leaves headroom under Postgres's
-// own default max_connections (100) alongside the reaper script and any
-// manual psql sessions.
+// own default max_connections (100) alongside any manual psql sessions.
 export const client = postgres(connectionString, {
   prepare: false,
   max: 20,

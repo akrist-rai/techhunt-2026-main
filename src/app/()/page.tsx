@@ -63,8 +63,18 @@ export default function LandingPage() {
           mirroring the reference mock's nav rhythm. Decorative, not real nav:
           this is a single-page site, there's nothing else to link to yet. */}
       <header className="relative flex items-center justify-between px-6 md:px-12 py-6 md:py-8 max-w-7xl w-full mx-auto">
-        <span className="font-mono font-bold text-base md:text-lg tracking-[0.15em] uppercase text-hunt-foreground">
-          TechHunt <span className="text-hunt-accent">2026</span>
+        <span className="flex items-center gap-2.5">
+          <Image
+            src="/brand/logo.png"
+            alt=""
+            width={55}
+            height={64}
+            priority
+            className="h-8 md:h-10 w-auto"
+          />
+          <span className="font-mono font-bold text-base md:text-lg tracking-[0.15em] uppercase text-hunt-foreground">
+            TechHunt <span className="text-hunt-accent">2026</span>
+          </span>
         </span>
         <span className="font-mono text-[10px] sm:text-sm tracking-[0.2em] text-hunt-muted uppercase">
           case file · 2026-0913

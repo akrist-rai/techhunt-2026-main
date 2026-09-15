@@ -21,8 +21,8 @@ bulk user upload. None of that engine needed reinventing. What changed is:
 - **The visual design** — a full re-theme (see §3).
 - **The content** — this year's story (the "Anaya" narrative) seeded in,
   replacing whatever was in last year's database (see §4).
-- **One new subsystem** — real per-team SSH shell access for the pwn
-  chapter, which hacktheplot didn't have (see §5).
+- **One new subsystem** — a real, downloadable pwn-binary challenge for
+  chapter 9, which hacktheplot didn't have (see §5).
 
 Everything else — the database schema, the login flow, the
 flag-submission/progress engine, the scoring formula, the certificate
@@ -42,7 +42,7 @@ material. The real material is in its siblings under
 | `techhunt_2026/` | Notion export — the actual story, chapter by chapter, plus a "First Fucks" bonus-challenge brainstorm and kCTF setup notes |
 | `hacktheplot-master/` | The platform this site is forked from |
 | `drive-download-20260913T181351Z-1-001/` | The real downloadable puzzle assets (stego image, coordinate lists, nested archive, GIF) referenced by the story |
-| [`archive/techhunt-2025/`](archive/techhunt-2025/) | Last year's source material — including the buffer-overflow challenge now running inside this site's SSH container |
+| [`archive/techhunt-2025/`](archive/techhunt-2025/) | Last year's source material — including the buffer-overflow challenge now shipped as this site's downloadable chapter 9 binary |
 | `techhunt2024-main/` | Two years stale, different story — not used here |
 
 If you need to re-check or extend the story, `techhunt_2026/` is the
@@ -62,7 +62,7 @@ concretely, not just vibes:
   Its fonts are Nous Research's own licensed webfonts and aren't available
   to reuse, so the closest-feeling open substitutes are used instead: **Big
   Shoulders** (condensed display headlines), **Inter** (body/UI),
-  **JetBrains Mono** (flag input, `ssh` strings, hex/binary snippets).
+  **JetBrains Mono** (flag input, hex/binary snippets, terminal output).
 - **From pwnable.kr**: the *structure*, not the 2014-era look. Its four
   bracketed difficulty tiers (`[Toddler's Bottle]` etc.) became this site's
   four story **Acts** (`[ Act I — The Archive ]` and so on — see §4), its
@@ -81,9 +81,9 @@ utility classes (`bg-hunt-canvas`, `text-hunt-accent`, etc.).
 The site is **light-only** — hermes has no dark mode, so the old `.dark`
 theme block and every hardcoded `bg-black`/dark-mode class across the app
 was removed or replaced page by page (landing, questions list, question
-detail, scoreboard, certificate, admin). The one page left alone on
-purpose is `/rasputin` (an internal OTP-display helper, unrelated to the
-story, explicitly deprioritized — it still looks like the old dark theme).
+detail, scoreboard, certificate, admin). `/rasputin` — an internal
+OTP-display helper unrelated to the story — was removed entirely rather
+than restyled, since it was already dead/deprioritized weight.
 
 ## 4. The story
 
@@ -102,34 +102,32 @@ difficulty tiers onto this game's linear story:
 | I — The Archive | 0–3 | yellow |
 | II — The Unraveling | 4–7 | orange |
 | III — The Static | 8–10 | sage green |
-| IV — The Confession | 11+ | violet (the "odd one out" — see below) |
+| IV — The Confession | 11–13 | violet (the "odd one out" on purpose — see §3) |
 
-**What's real vs. placeholder** (`src/drizzle/seed/content.ts` has the full
-breakdown with citations):
+**What's real** (`src/drizzle/seed/content.ts` has the full breakdown with
+citations): all 14 rows (0 through 13) carry real narrative text, and
+every chapter from 1 through 13 has a real, seeded flag. Chapters 8, 11,
+12, and 13 were originally gaps (chapter 8 had narrative but no designed
+challenge; 11-13 didn't exist at all beyond a synthetic placeholder) —
+closed with a robots.txt/noscript web challenge (ch. 8), a meta-cipher
+over the ten already-collected flags (ch. 11), a toy-curve ECDH pcap (ch.
+12, the true finale), and a narrative epilogue that also fixes a
+`userTable.progress` foreign-key edge case on the story's real final
+submission (ch. 13). See each chapter's guide under `docs/challenges/`.
 
-- **Chapters 0, 1, 2, 3, 4, 5, 6, 7, 9, 10** are fully drafted with real
-  flags, transcribed directly from the source docs.
-- **A correction made while building this**: the source Notion doc's own
-  "Flags" index page lists chapter 10's flag as blank and has a separate
-  "11. Epicaricacy" entry — which reads at first like a missing 11th
-  chapter. But chapter 10's own file ends with an explicit
-  `flag: Epicaricacy` line. That's the index mis-numbering itself, not a
-  real 12th chapter. This site uses the chapter's own text as the source
-  of truth.
-- **Chapter 8** ("After Laughter Died") has its narrative text, but no
-  flag or challenge was ever designed for it in the source material.
-- **The story promises "13 pieces of the truth" / "thirteen discs,"** but
-  only 11 chapters (0 through 10) are actually drafted anywhere. That gap
-  is real, not something introduced here.
+**A correction made while building the original seed**: the source Notion
+doc's own "Flags" index page lists chapter 10's flag as blank and has a
+separate "11. Epicaricacy" entry — which reads at first like a missing
+11th chapter. But chapter 10's own file ends with an explicit
+`flag: Epicaricacy` line. That's the index mis-numbering itself, not a
+real chapter. This site uses each chapter's own text as the source of
+truth.
 
-Both gaps are handled the same way: **surfaced, never invented.** Any
-chapter without a real flag renders a visible amber "organizer TODO"
+Any chapter without a real flag renders a visible amber "organizer TODO"
 banner (`src/components/story-todo-banner.tsx`) instead of a fabricated
-answer, and Act IV — which currently holds nothing but a synthetic
-"Unwritten Chapters" placeholder row — is marked "incomplete" right on the
-questions page. When your writers finish those chapters, just add real
-entries to `content.ts` and the banners disappear on their own (the check
-is simply "does this question have a flag").
+answer — currently none in the main sequential story, kept around for
+whenever a new chapter ships with narrative before its challenge is
+designed.
 
 **Two other known gaps**, called out inline in `content.ts` and visible in
 the running site:
@@ -140,76 +138,57 @@ the running site:
   the real event infra, so it shows a plainly-labeled TBD connection
   string instead of a working link.
 
-## 5. Real SSH shell access (chapter 9 — "When Boundaries Break")
+## 5. The chapter 9 pwn binary ("When Boundaries Break")
 
-This is the one genuinely new subsystem, not just a re-skin, and it's the
-one part of the site with real security implications, so it gets a
-detailed writeup.
+This is the one genuinely new subsystem, not just a re-skin.
 
-**What it does**: pwnable.kr's defining mechanic is that you `ssh` into a
-box, find a challenge binary sitting there, and exploit it to read a flag.
-Chapter 9 already had a real, working buffer-overflow challenge from last
-year's archived challenge source (`archive/techhunt-2025/`) — it was previously exposed
-over bare `nc`. This site converts it to the authentic SSH-and-explore
-experience instead.
+**What it does**: chapter 9 ships a real, working stack buffer-overflow
+binary (from last year's archived challenge source,
+`archive/techhunt-2025/`) as a downloadable asset. Players download it,
+run it locally, and exploit it to print the flag.
 
-**Why per-team containers, not one shared box**: pwnable.kr itself runs a
-single shared multi-user server, and its own public credits page lists
-*repeated* privilege-escalation vulnerability reports against exactly that
-design. Rather than copy that risk, every team here gets its **own**
-isolated Docker container with its own `sshd` — there is no shared
-filesystem or process table for an escape to matter. Same player
-experience, meaningfully safer architecture.
+**It used to be a live per-team SSH sandbox instead** — one isolated
+Docker container per team, each running its own `sshd`, provisioned
+on-demand via `docker run`. That subsystem worked (it was tested live,
+end to end — see below), but it was also the *only* reason this whole app
+needed a Docker-capable, always-on host instead of a plain serverless
+deployment, the only reason `deploy/docker-wrapper.sh` and a scoped
+`sudoers` grant existed, and the only reason an idle-container reaper had
+to run on a systemd timer — all just to gate one 400-point chapter. It's
+been removed in favor of shipping the same binary as a plain download: the
+core exploitation technique (ret2win via a `gets()` overflow, chaining the
+thirteen hidden story-word functions) is unchanged, but there's no more
+server-side moving parts for it at all.
 
-**How the permission boundary actually works** (`docker/techhunt-shell/`):
-- A `player` account (unprivileged, real login shell) is what teams SSH in
-  as.
-- A separate `chal` account owns the challenge binary and the flag file.
-  The binary is **setuid** (`chmod 4755`, owned by `chal`); the flag file
-  is **mode 400**, also owned by `chal`.
-- So: `cat /challenge/ans.txt` as `player` → permission denied. But running
-  the setuid binary executes with `chal`'s effective UID, and *its own*
-  `fopen("ans.txt")` call succeeds. The only way to the flag is through the
-  vulnerability.
+**What changed in the binary itself**: the original build hid each flag
+letter behind a mode-400 `ans.txt`, readable only by the setuid binary
+running as a separate `chal` account — that permission boundary was what
+made SSH-ing in as an unprivileged `player` account meaningful (a plain
+`cat ans.txt` was denied; only the exploit could reach it). That trick
+doesn't do anything once a player owns the whole binary on their own
+machine, so it's gone: each hidden function (`boundaries_impl()`,
+`lines_impl()`, …) now `printf`s its flag letter directly. Still only
+reachable by hijacking the return address through the overflow — the
+puzzle is identical, just without the OS-level privilege theater around
+it.
 
-**This was actually tested, not just written and assumed to work.** A
-throwaway container was built and run locally, and the full attack was
-carried out live over a real SSH session:
-1. `ssh player@localhost -p <port>` — logged in.
-2. `cat /challenge/ans.txt` — confirmed **denied** (the boundary holds).
-3. Found the target functions' addresses via `nm` (the binary is compiled
+**This was actually tested, not just written and assumed to work.** The
+rebuilt binary was compiled locally with the documented flags
+(`-fno-stack-protector -fno-pie -no-pie -z execstack -O0`) and exploited
+directly:
+1. Found the target functions' addresses via `nm` (the binary is compiled
    `-no-pie`, so they're static: `boundaries` at one address, `lines` at
    the next, etc. — one function per flag letter).
-4. Sent a crafted `gets()` overflow — 24 bytes of padding, then all 13
+2. Sent a crafted `gets()` overflow — 24 bytes of padding, then all 13
    function addresses chained back-to-back (each function's own `ret`
-   pops the next address, so one payload walks the whole chain) — through
-   that same SSH session into `/challenge/main`.
-5. It printed `Letter: d`, `Letter: i`, `Letter: s`... spelling out
+   pops the next address, so one payload walks the whole chain) — on
+   stdin.
+3. It printed `Letter: d`, `Letter: i`, `Letter: s`... spelling out
    **`disinhibition`** exactly, matching the seeded flag.
 
 A reference solver recording this exact exploit is saved at
 `docker/techhunt-shell/solve.py` for your own future verification (not
 shipped to players).
-
-**How it's wired into the app**: `src/actions/sshProvision.ts` is a server
-action that, the first time a team opens chapter 9 and clicks "Provision my
-shell," runs `docker run` with hard resource limits (`--pids-limit 64
---memory 256m --cpus 0.5`) and a freshly generated random password, then
-records the connection info in a new `ssh_access` table (password
-encrypted at rest with AES-256-GCM, keyed off the same `AUTH_SECRET` used
-for session JWTs — see `src/functions/sshCrypto.ts`). The chapter 9 page
-shows the resulting `ssh player@host -p port` line and password in a
-copy-to-clipboard box (`src/components/ssh-access-panel.tsx`), styled like
-hermes' own install-command box. There's also a "reset my sandbox" button
-that tears down and re-provisions the container, for when a team wedges
-their own shell.
-
-**Deployment note**: this only works if the machine running the Next.js
-app itself has Docker CLI/daemon access (it shells out to `docker run`
-directly). That's true automatically for local dev; for the real event,
-either run the app on a host with Docker access, or move provisioning to a
-small sidecar service with the same access — see the comment at the top of
-`sshProvision.ts`.
 
 **Explicitly not covered by this subsystem**: the other two kCTF-based
 challenges from last year (an SSRF challenge and a "more terminal"
@@ -256,19 +235,22 @@ Log in with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` from `.env.local`
 (defaults: `admin@techhunt.local` / `changeme123`). The dev server this
 was verified against is already running at `http://localhost:3000`.
 
-For the SSH challenge: `docker build -t techhunt-shell
-docker/techhunt-shell` once, then the "Provision my shell" button on
-chapter 9 handles the rest per team.
+For the chapter 9 binary: compile it per `docs/README.md`'s "Chapter 9
+challenge binary" section once, then attach it as a downloadable asset in
+`content.ts` — no per-team provisioning or Docker access needed at
+runtime.
 
 ## 8. What's genuinely unfinished, and whose job it is
 
-- **Chapter 8's flag/challenge** — needs to be designed by the
-  writing/challenge team.
-- **1–2 more chapters** beyond 10 — the story promises 13, only 11 are
-  drafted. Needs writing.
 - **Chapter 4's JSFuck payload file** — needs to be supplied.
 - **Chapter 7's live service** — needs actual infra once you're ready to
   deploy it; right now it's a labeled placeholder.
+- **Bonus 902's TCP service** — designed, built, and verified locally
+  (see §5-adjacent `docs/challenges/902-more-terminal.md`), but not
+  deployed to a real host yet.
+- **Chapter 8's noscript flow** — verified via server-rendered HTML, but
+  still needs one manual pass in a real browser with JavaScript actually
+  disabled before the event.
 - **Real branding** — there's no TechHunt 2026 logo yet; the sidebar shows
   a plain placeholder mark (a blue "26" badge) rather than reusing
   hacktheplot's old logo. Swap `Mark` in `src/components/
@@ -276,13 +258,12 @@ chapter 9 handles the rest per team.
 - **Team credits roster** — the sidebar's "Made with ❤️ by" list still
   shows last year's team (Devyash, Jayadeep, Shreetej, Abhijith, Kunj) —
   update `people` in `sidebar-component.tsx` for this year's organizers.
-- **Production SSH deployment** — works locally as-is; needs a Docker-
-  capable host (or a sidecar) for the real event, per §5.
 - **This working tree hasn't been committed** beyond the initial "fork
   hacktheplot" commit — 40+ changed/new files are sitting uncommitted, so
   you can review the diff before it's locked in.
 
 Everything above this line was verified directly — pages rendered and
 inspected, the flag-submission transaction replayed against the real
-schema, the SSH exploit run live end-to-end, `npm run lint` and `npm run
-build` both clean. Nothing here is "should work" — it was checked.
+schema, the chapter 9 exploit run end-to-end against the compiled binary,
+`npm run lint` and `npm run build` both clean. Nothing here is "should
+work" — it was checked.

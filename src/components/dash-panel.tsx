@@ -2,7 +2,7 @@ import React from "react";
 import { WindowFrame } from "@/components/ui/window-frame";
 import { cn } from "@/lib/utils";
 
-// The one fixed box every dash route (hunt / scoreboard / rasputin) renders
+// The one fixed box every dash route (hunt / scoreboard / resources) renders
 // its content into — same width and height everywhere, positioned by the
 // (dash) layout the same way the login card sits on the landing page.
 // Content differs per page; the box never does. Anything too long to fit

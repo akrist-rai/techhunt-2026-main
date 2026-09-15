@@ -3,8 +3,10 @@
 // difficulty tiers ([Toddler's Bottle] / [Rookiss] / [Grotesque] /
 // [Hacker's Secret]) onto this game's linear narrative structure.
 //
-// Act IV deliberately covers the still-unwritten finale (see
-// story-todo-banner.tsx) — its chip color is the "odd" one out on purpose.
+// Act IV closes the story at chapter 12 ("Thirteen Pieces," the finale —
+// see challenges/12-the-confession/) — its chip color stays the "odd" one
+// out from the other three Acts on purpose, not because it's incomplete
+// anymore.
 
 export type Act = {
   id: string;
@@ -47,8 +49,7 @@ export const ACTS: Act[] = [
     title: "The Confession",
     accentVar: "--hunt-arc-4",
     min: 11,
-    max: 999,
-    gap: true,
+    max: 13,
   },
 ];
 

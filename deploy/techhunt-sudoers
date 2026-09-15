@@ -1,12 +1,9 @@
 # Install at /etc/sudoers.d/techhunt (mode 0440, owned by root:root — copy
 # it, don't symlink, and always validate with `visudo -c -f` before/after).
 #
-# Grants the app's service account exactly two things it needs as root:
-# 1. Running deploy/docker-wrapper.sh (itself argument-validated — see that
-#    file), instead of docker-group membership (root-equivalent).
-# 2. Restarting/checking its own systemd unit, so the CD workflow
-#    (.github/workflows/cd.yml) can redeploy without a broader sudo grant.
+# Grants the app's service account exactly what it needs as root:
+# restarting/checking its own systemd unit, so the CD workflow
+# (.github/workflows/cd.yml) can redeploy without a broader sudo grant.
 # Nothing else. Keep this file this narrow on purpose.
-techhunt ALL=(root) NOPASSWD: /usr/local/bin/techhunt-docker-wrapper.sh
 techhunt ALL=(root) NOPASSWD: /usr/bin/systemctl restart techhunt-web
 techhunt ALL=(root) NOPASSWD: /usr/bin/systemctl status techhunt-web

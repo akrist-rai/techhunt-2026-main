@@ -1,7 +1,9 @@
 // Renders a visible, can't-miss callout wherever a chapter's canonical
-// content is still incomplete (chapter 8 & 10's flags are unset placeholders,
-// and the "13 chapters promised vs 11 drafted" gap). Never invent replacement
-// lore for these — surface the gap instead. See seed/content.ts.
+// content is still incomplete (currently: nothing in the main sequential
+// story — the last remaining flag gap was chapter 8, since closed. Kept
+// around for any future chapter that ships with narrative but no flag
+// yet). Never invent replacement lore for these — surface the gap
+// instead. See seed/content.ts.
 export default function StoryTodoBanner({ note }: { note?: string }) {
   return (
     <div
