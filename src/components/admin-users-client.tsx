@@ -15,10 +15,19 @@ import {
 } from "@/components/ui/table";
 
 const REQUIRED_COLUMNS = ["Team Name", "Team ID", "Candidate's Email"] as const;
+// Optional — only needed for teams attempting the GH-Actions-delivered
+// SSH finale (see src/actions/sshSession.ts), which dispatches under this
+// GitHub identity.
+const OPTIONAL_GITHUB_COLUMN = "GitHub Username";
 
 export default function AdminUsersClient() {
   const [users, setUsers] = useState<
-    { username: string; password: string; email: string }[]
+    {
+      username: string;
+      password: string;
+      email: string;
+      github_username?: string;
+    }[]
   >([]);
   const [status, setStatus] = useState<
     { type: "error" | "success"; text: string } | null
@@ -62,13 +71,22 @@ export default function AdminUsersClient() {
       return Object.fromEntries(headers.map((h, i) => [h, values[i] || ""]));
     });
 
-    const newData: { username: string; password: string; email: string }[] = [];
+    const hasGithubColumn = headers.includes(OPTIONAL_GITHUB_COLUMN);
+    const newData: {
+      username: string;
+      password: string;
+      email: string;
+      github_username?: string;
+    }[] = [];
 
     for (let i = 0; i < data.length; i++) {
       newData.push({
         username: data[i]["Team Name"],
         password: data[i]["Team ID"],
         email: data[i]["Candidate's Email"],
+        ...(hasGithubColumn && data[i][OPTIONAL_GITHUB_COLUMN]
+          ? { github_username: data[i][OPTIONAL_GITHUB_COLUMN] }
+          : {}),
       });
     }
 

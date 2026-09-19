@@ -7,10 +7,13 @@ import { UploadButton } from "@/lib/uploadthing";
 
 type UploadedFile = { name: string; url: string };
 
-// Not a content-management UI: this just gets a file onto uploadthing's CDN
-// and hands back a URL. Wiring that URL into a chapter's assets (or the
-// /resources page) is still a manual edit to content.ts — the same manual
-// step every public/story-assets/... path already goes through today.
+// A generic escape hatch: gets a file onto uploadthing's CDN and hands back
+// a URL, for the rare case where you need a hosted URL before there's a
+// chapter or resource row to attach it to yet (e.g. wiring a URL into
+// content.ts's seed data ahead of time). For the normal flow, upload
+// directly from /admin/questions (per-chapter assets) or /admin/resources
+// (the player resources list) — those write straight to the database, no
+// copy-paste needed.
 export default function AdminUploadsClient() {
   const [uploaded, setUploaded] = useState<UploadedFile[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -33,11 +36,16 @@ export default function AdminUploadsClient() {
         bodyClassName="text-hunt-ink p-6 md:p-8"
       >
         <p className="text-sm text-hunt-ink-muted mb-6">
-          Upload a PDF or file (rulebook, chapter binary, archive) to get a
-          hosted URL. Paste the URL into that chapter&apos;s{" "}
-          <code>assets</code> array in <code>content.ts</code>, or into the
-          player resources list, by hand — this page doesn&apos;t write to
-          the database.
+          Upload a PDF or file to get a hosted URL — this page doesn&apos;t
+          write to the database. For{" "}
+          <a href="/admin/questions" className="underline">
+            chapter assets
+          </a>{" "}
+          or the{" "}
+          <a href="/admin/resources" className="underline">
+            resources list
+          </a>
+          , upload from those pages instead so the URL is saved automatically.
         </p>
 
         <UploadButton

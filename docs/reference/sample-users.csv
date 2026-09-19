@@ -1,4 +1,4 @@
-Team Name,Team ID,Candidate's Email
-Byte Busters,THUNT-001,byte.busters@example.com
-Null Pointers,THUNT-002,null.pointers@example.com
-Stack Overflow,THUNT-003,stack.overflow@example.com
+Team Name,Team ID,Candidate's Email,GitHub Username
+Byte Busters,THUNT-001,byte.busters@example.com,bytebusters
+Null Pointers,THUNT-002,null.pointers@example.com,
+Stack Overflow,THUNT-003,stack.overflow@example.com,

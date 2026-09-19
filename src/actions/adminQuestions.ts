@@ -1,7 +1,12 @@
 "use server";
 
 import { db } from "@/drizzle";
-import { assetTable, questionTable } from "@/drizzle/schema";
+import {
+  assetTable,
+  categoryTable,
+  questionCategoryTable,
+  questionTable,
+} from "@/drizzle/schema";
 import { Errors } from "@/lib/errors";
 import { auth } from "@/lib/server/auth";
 import { asc, eq } from "drizzle-orm";
@@ -9,7 +14,10 @@ import { asc, eq } from "drizzle-orm";
 const MAX_TITLE_LENGTH = 200;
 const MAX_QUESTION_LENGTH = 20000;
 const MAX_FLAG_LENGTH = 200;
+const MAX_SLUG_LENGTH = 100;
 const ASSET_TYPES = ["image", "video", "audio", "zip", "pdf", "srt", "url"] as const;
+const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
+const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 async function requireAdmin() {
   const payload = await auth();
@@ -39,16 +47,32 @@ export async function getAdminQuestions() {
   await requireAdmin();
   return db.query.questionTable.findMany({
     orderBy: asc(questionTable.no),
-    with: { assets: { orderBy: (a, { asc }) => [asc(a.name)] } },
+    with: {
+      assets: { orderBy: (a, { asc }) => [asc(a.name)] },
+      questionCategories: { with: { category: true } },
+    },
   });
+}
+
+export async function getCategories() {
+  await requireAdmin();
+  return db.query.categoryTable.findMany({ orderBy: asc(categoryTable.slug) });
+}
+
+function normalizeSlug(value: string | null | undefined) {
+  return value?.trim().toLowerCase().slice(0, MAX_SLUG_LENGTH) ?? "";
 }
 
 export async function createQuestion(data: {
   no: number;
+  slug: string;
   title: string;
   question: string | null;
   flag: string | null;
   score: number;
+  difficulty: (typeof DIFFICULTIES)[number];
+  site_url: string | null;
+  unlocks_challenge_id: string | null;
 }) {
   try {
     await requireAdmin();
@@ -56,6 +80,7 @@ export async function createQuestion(data: {
     const no = Number(data.no);
     const score = Number(data.score);
     const title = data.title?.trim();
+    const slug = normalizeSlug(data.slug);
 
     if (!Number.isInteger(no) || no < 0) {
       return Errors.Unsuccessful("Chapter number must be a non-negative whole number.");
@@ -63,8 +88,16 @@ export async function createQuestion(data: {
     if (!title || title.length > MAX_TITLE_LENGTH) {
       return Errors.Unsuccessful("Title must be 1-200 characters.");
     }
+    if (!slug || !SLUG_PATTERN.test(slug)) {
+      return Errors.Unsuccessful(
+        "Slug must be lowercase letters/numbers with single hyphens (e.g. 'legacy-login').",
+      );
+    }
     if (!Number.isInteger(score) || score < 0) {
       return Errors.Unsuccessful("Score must be a non-negative whole number.");
+    }
+    if (!DIFFICULTIES.includes(data.difficulty)) {
+      return Errors.Unsuccessful("Invalid difficulty.");
     }
 
     try {
@@ -72,16 +105,20 @@ export async function createQuestion(data: {
         .insert(questionTable)
         .values({
           no,
+          slug,
           title,
           question: normalizeNullableText(data.question, MAX_QUESTION_LENGTH),
           flag: normalizeNullableText(data.flag, MAX_FLAG_LENGTH),
           score,
+          difficulty: data.difficulty,
+          site_url: normalizeNullableText(data.site_url, 500),
+          unlocks_challenge_id: data.unlocks_challenge_id || null,
         })
         .returning();
-      return { message: "Chapter created", error: false, question };
+      return { message: "Challenge created", error: false, question };
     } catch (e) {
       if (typeof e === "object" && e !== null && "code" in e && e.code === "23505") {
-        return Errors.Unsuccessful(`Chapter ${no} already exists.`);
+        return Errors.Unsuccessful(`Challenge ${no} or slug "${slug}" already exists.`);
       }
       console.error("Question creation failed", e);
       return Errors.DBError();
@@ -93,19 +130,40 @@ export async function createQuestion(data: {
 
 export async function updateQuestion(
   id: string,
-  data: { title: string; question: string | null; flag: string | null; score: number },
+  data: {
+    title: string;
+    slug: string;
+    question: string | null;
+    flag: string | null;
+    score: number;
+    difficulty: (typeof DIFFICULTIES)[number];
+    site_url: string | null;
+    unlocks_challenge_id: string | null;
+  },
 ) {
   try {
     await requireAdmin();
 
     const score = Number(data.score);
     const title = data.title?.trim();
+    const slug = normalizeSlug(data.slug);
 
     if (!title || title.length > MAX_TITLE_LENGTH) {
       return Errors.Unsuccessful("Title must be 1-200 characters.");
     }
+    if (!slug || !SLUG_PATTERN.test(slug)) {
+      return Errors.Unsuccessful(
+        "Slug must be lowercase letters/numbers with single hyphens (e.g. 'legacy-login').",
+      );
+    }
     if (!Number.isInteger(score) || score < 0) {
       return Errors.Unsuccessful("Score must be a non-negative whole number.");
+    }
+    if (!DIFFICULTIES.includes(data.difficulty)) {
+      return Errors.Unsuccessful("Invalid difficulty.");
+    }
+    if (data.unlocks_challenge_id === id) {
+      return Errors.Unsuccessful("A challenge can't unlock itself.");
     }
 
     try {
@@ -113,18 +171,24 @@ export async function updateQuestion(
         .update(questionTable)
         .set({
           title,
+          slug,
           question: normalizeNullableText(data.question, MAX_QUESTION_LENGTH),
           flag: normalizeNullableText(data.flag, MAX_FLAG_LENGTH),
           score,
+          difficulty: data.difficulty,
+          site_url: normalizeNullableText(data.site_url, 500),
+          unlocks_challenge_id: data.unlocks_challenge_id || null,
         })
         .where(eq(questionTable.id, id))
         .returning({ id: questionTable.id });
 
-      if (!updated) return Errors.NotFound("Chapter no longer exists.");
-      return { message: "Chapter updated", error: false };
+      if (!updated) return Errors.NotFound("Challenge no longer exists.");
+      return { message: "Challenge updated", error: false };
     } catch (e) {
       if (typeof e === "object" && e !== null && "code" in e && e.code === "23505") {
-        return Errors.Unsuccessful("That flag is already used by another chapter.");
+        return Errors.Unsuccessful(
+          "That flag or slug is already used by another challenge.",
+        );
       }
       console.error("Question update failed", e);
       return Errors.DBError();
@@ -134,12 +198,48 @@ export async function updateQuestion(
   }
 }
 
-// Deleting a chapter is only safe once nothing points back at it — every
-// user starts with `progress` defaulted to chapter 1 and that column is a
-// hard foreign key into questionTable.no, so chapter 1 (and any chapter a
-// team is actively sitting on, or has submitted for) can never actually be
-// removed. Rather than pre-checking that, just let Postgres reject the
-// delete and translate the FK violation into a message that explains why.
+// Replaces this question's full set of category tags in one go — simpler
+// for a small admin form (a multi-select checkbox list) than diffing
+// individual add/remove calls.
+export async function setQuestionCategories(
+  questionId: string,
+  categoryIds: string[],
+) {
+  try {
+    await requireAdmin();
+
+    try {
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(questionCategoryTable)
+          .where(eq(questionCategoryTable.question_id, questionId));
+        if (categoryIds.length > 0) {
+          await tx.insert(questionCategoryTable).values(
+            categoryIds.map((categoryId) => ({
+              question_id: questionId,
+              category_id: categoryId,
+            })),
+          );
+        }
+      });
+      return { message: "Categories updated", error: false };
+    } catch (e) {
+      console.error("Category update failed", e);
+      return Errors.DBError();
+    }
+  } catch (e) {
+    return Errors.AuthError(e);
+  }
+}
+
+// Deleting a challenge that already has recorded submissions is blocked —
+// submissionTable.question_id is a hard (restrict-on-delete) foreign key
+// into this row. A predecessor's unlocks_challenge_id pointing at this
+// row is NOT a blocker (it's declared onDelete: "set null" — deleting the
+// target just clears that predecessor's unlock instead of erroring).
+// Rather than pre-checking the submissions case, just let Postgres reject
+// the delete and translate the FK violation into a message that explains
+// why.
 export async function deleteQuestion(id: string) {
   try {
     await requireAdmin();

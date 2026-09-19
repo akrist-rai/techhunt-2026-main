@@ -5,10 +5,10 @@ import { auth } from "@/lib/server/auth";
 const f = createUploadthing();
 
 // One route: organizer-uploaded downloads (the player rulebook PDF, chapter
-// binaries/archives). Not participant-facing — every upload here ends up
-// pasted into content.ts as an asset URL by hand, the same way a
-// public/story-assets/... path is today (see src/components/resource-link.tsx,
-// which renders any URL regardless of where it's hosted).
+// binaries/archives, resource files). Not participant-facing. The admin
+// Questions and Resources pages embed this endpoint directly and write the
+// resulting URL straight to the database; see src/components/resource-link.tsx
+// for how a stored URL (uploaded here or an external link) gets rendered.
 export const ourFileRouter = {
   organizerAsset: f({
     pdf: { maxFileSize: "16MB", maxFileCount: 1 },

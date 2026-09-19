@@ -31,7 +31,15 @@ export default async function proxy(req: NextRequest) {
     !isAuthed &&
     req.nextUrl.pathname !== "/" &&
     !req.nextUrl.pathname.startsWith("/certificate") &&
-    !req.nextUrl.pathname.startsWith("/api/health")
+    !req.nextUrl.pathname.startsWith("/api/health") &&
+    // Cross-origin route for the 13 separately-hosted challenge sites —
+    // it authenticates via an `Authorization: Bearer` header instead of
+    // this app's own httpOnly cookie (which those sites can't see at
+    // all, being a different origin), and does that check itself; see
+    // src/app/api/challenges/submit/route.ts. Redirecting it to `/` here
+    // would turn every cross-origin submission into a same-origin HTML
+    // redirect response instead of the JSON one it's supposed to get.
+    !req.nextUrl.pathname.startsWith("/api/challenges/submit")
   ) {
     const res = NextResponse.redirect(
       new URL("/", req.nextUrl.origin).toString(),

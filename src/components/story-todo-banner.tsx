@@ -1,31 +1,29 @@
-// Renders a visible, can't-miss callout wherever a chapter's canonical
-// content is still incomplete (currently: nothing in the main sequential
-// story — the last remaining flag gap was chapter 8, since closed. Kept
-// around for any future chapter that ships with narrative but no flag
-// yet). Never invent replacement lore for these — surface the gap
-// instead. See seed/content.ts.
+// Renders a visible, can't-miss callout wherever a challenge has no flag
+// wired up yet — currently every one of the 13 main sites, none of which
+// are built/deployed yet (see seed/content.ts). Never invent a
+// placeholder flag/answer for these — surface the gap instead.
 export default function StoryTodoBanner({ note }: { note?: string }) {
   return (
     <div
       className="rounded-lg border px-4 py-3 text-sm"
       style={{
-        borderColor: "var(--hunt-arc-4)",
-        backgroundColor: "color-mix(in srgb, var(--hunt-arc-4) 8%, white)",
+        borderColor: "var(--hunt-cat-malware)",
+        backgroundColor: "color-mix(in srgb, var(--hunt-cat-malware) 8%, white)",
       }}
     >
       <div
         className="flex items-center gap-2 font-mono text-xs uppercase tracking-wide"
-        style={{ color: "var(--hunt-arc-4)" }}
+        style={{ color: "var(--hunt-cat-malware)" }}
       >
         <span
           className="inline-block h-2 w-2 rounded-full"
-          style={{ background: "var(--hunt-arc-4)" }}
+          style={{ background: "var(--hunt-cat-malware)" }}
         />
         organizer TODO
       </div>
       <p className="mt-1.5 text-hunt-ink">
         {note ??
-          "This chapter's challenge hasn't been finalized by the writing team yet. The narrative below is confirmed, but there's no flag wired up for it."}
+          "This challenge hasn't been built yet. Its site isn't live and there's no flag wired up."}
       </p>
     </div>
   );

@@ -1,8 +1,10 @@
 import { DashPanel } from "@/components/dash-panel";
 import { ResourceLink } from "@/components/resource-link";
-import { RESOURCES } from "@/config/resources";
+import { getResources } from "@/actions/adminResources";
 
-export default function ResourcesPage() {
+export default async function ResourcesPage() {
+  const resources = await getResources();
+
   return (
     <DashPanel label="RESOURCES.SYS">
       <h1 className="text-lg font-display font-semibold text-hunt-ink">
@@ -14,9 +16,9 @@ export default function ResourcesPage() {
       </p>
 
       <div className="mt-6 space-y-2">
-        {RESOURCES.map((resource) => (
+        {resources.map((resource) => (
           <ResourceLink
-            key={resource.href}
+            key={resource.id}
             href={resource.href}
             name={resource.name}
             kind={resource.kind}
@@ -24,7 +26,7 @@ export default function ResourcesPage() {
           />
         ))}
 
-        {RESOURCES.length === 0 && (
+        {resources.length === 0 && (
           <p className="rounded-sm border border-dashed border-hunt-border px-3 py-4 text-center text-xs font-mono text-hunt-ink-muted">
             Nothing here yet — check back soon.
           </p>

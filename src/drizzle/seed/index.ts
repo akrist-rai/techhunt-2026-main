@@ -1,9 +1,9 @@
-// Populates the local dev database with the TechHunt 2026 story content.
+// Populates the local dev database with TechHunt 2026's challenge content.
 // Run with: npm run db:seed
 //
-// Idempotent-ish: re-running upserts the seed admin user and question rows
-// by their unique `no`/`email` rather than duplicating them, so it's safe
-// to run again after editing content.ts.
+// Idempotent-ish: re-running upserts question rows by their unique `no`
+// and category rows by their unique `slug`, rather than duplicating them,
+// so it's safe to run again after editing content.ts.
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
@@ -12,19 +12,44 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../schema";
-import { CHAPTERS, BONUS } from "./content";
+import { CHALLENGES, SIDE_TRACK } from "./content";
+import { CATEGORY_STYLES } from "@/config/categories";
 
 async function main() {
   const client = postgres(process.env.DATABASE_URL!, { prepare: false });
   const db = drizzle(client, { schema });
 
-  // Chapters must exist before the admin user, since users.progress is a
-  // foreign key into questions.no (progress: 0 requires chapter 0 to exist).
+  console.log(`Seeding ${Object.keys(CATEGORY_STYLES).length} categories...`);
+  const categoryIdBySlug = new Map<string, string>();
+  for (const style of Object.values(CATEGORY_STYLES)) {
+    const existing = await db.query.categoryTable.findFirst({
+      where: eq(schema.categoryTable.slug, style.slug),
+    });
+    if (existing) {
+      categoryIdBySlug.set(style.slug, existing.id);
+    } else {
+      const [inserted] = await db
+        .insert(schema.categoryTable)
+        .values({
+          slug: style.slug,
+          label: style.label,
+          // Resolved once here rather than storing the CSS var name —
+          // src/config/categories.ts remains the source of truth for how
+          // a slug maps to a Tailwind/CSS token; this is just a plain
+          // color value for anything that reads categoryTable directly.
+          accent_color: `var(${style.accentVar})`,
+        })
+        .returning({ id: schema.categoryTable.id });
+      categoryIdBySlug.set(style.slug, inserted.id);
+    }
+  }
+
+  const allChallenges = [...CHALLENGES, ...SIDE_TRACK];
   console.log(
-    `Seeding ${CHAPTERS.length} main chapters + ${BONUS.length} bonus stubs...`,
+    `Seeding ${CHALLENGES.length} main challenges + ${SIDE_TRACK.length} side-track entries...`,
   );
-  for (const chapter of [...CHAPTERS, ...BONUS]) {
-    const { assets, ...questionFields } = chapter;
+  for (const challenge of allChallenges) {
+    const { assets, categories, ...questionFields } = challenge;
 
     const existing = await db.query.questionTable.findFirst({
       where: eq(schema.questionTable.no, questionFields.no),
@@ -44,17 +69,30 @@ async function main() {
         .update(schema.questionTable)
         .set(questionFields)
         .where(eq(schema.questionTable.id, questionId));
-      // Clear previously-seeded assets for this question so re-running
-      // the seed after editing content.ts doesn't accumulate duplicates.
+      // Clear previously-seeded assets/categories for this question so
+      // re-running the seed after editing content.ts doesn't accumulate
+      // duplicates.
       await db
         .delete(schema.assetTable)
         .where(eq(schema.assetTable.question_id, questionId));
+      await db
+        .delete(schema.questionCategoryTable)
+        .where(eq(schema.questionCategoryTable.question_id, questionId));
     }
 
     for (const asset of assets) {
       await db
         .insert(schema.assetTable)
         .values({ ...asset, question_id: questionId });
+    }
+
+    for (const categorySlug of categories) {
+      const categoryId = categoryIdBySlug.get(categorySlug);
+      if (!categoryId) continue;
+      await db.insert(schema.questionCategoryTable).values({
+        question_id: questionId,
+        category_id: categoryId,
+      });
     }
   }
 
@@ -87,7 +125,6 @@ async function main() {
       username: "admin",
       email: adminEmail,
       password: await bcrypt.hash(adminPassword, 10),
-      progress: 1,
       role: "admin",
     });
   }

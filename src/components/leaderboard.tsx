@@ -29,7 +29,7 @@ export function Leaderboard(props: {
             Team
           </TableHead>
           <TableHead className="text-[10px] uppercase tracking-wide text-hunt-ink-muted">
-            Ques
+            Solved
           </TableHead>
           <TableHead className="text-right text-[10px] uppercase tracking-wide text-hunt-ink-muted">
             Score
@@ -52,7 +52,7 @@ export function Leaderboard(props: {
               <TableCell title={team.username} className="text-sm">
                 {team.username.slice(0, 12)}
               </TableCell>
-              <TableCell className="text-sm">{team.progress}</TableCell>
+              <TableCell className="text-sm">{team.solvedCount}</TableCell>
               <TableCell className="text-right text-sm text-hunt-accent-ink">
                 {team.score.toFixed(2)}
               </TableCell>
@@ -69,7 +69,7 @@ export function Leaderboard(props: {
             <TableCell className="text-sm">
               {myteam.username.slice(0, 12)}
             </TableCell>
-            <TableCell className="text-sm">{myteam.progress}</TableCell>
+            <TableCell className="text-sm">{myteam.solvedCount}</TableCell>
             <TableCell className="text-right text-sm text-hunt-accent-ink">
               {myteam.score.toFixed(2)}
             </TableCell>

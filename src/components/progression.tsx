@@ -12,10 +12,12 @@ import {
 
 const colors = [
   "var(--hunt-accent)",
-  "var(--hunt-arc-1)",
-  "var(--hunt-arc-2)",
-  "var(--hunt-arc-3)",
-  "var(--hunt-arc-4)",
+  "var(--hunt-cat-web)",
+  "var(--hunt-cat-pwn)",
+  "var(--hunt-cat-osint)",
+  "var(--hunt-cat-crypto)",
+  "var(--hunt-cat-re)",
+  "var(--hunt-cat-malware)",
   "var(--hunt-success)",
   "var(--hunt-danger)",
   "var(--hunt-accent-strong)",

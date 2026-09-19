@@ -19,41 +19,41 @@ const ScoreboardPage = async () => {
     }),
   ]);
 
-  const questionsWithSubmissions = questions.map((question) => {
-    const questionSubmissions = submissions.filter(
-      (submission) => submission.question_id === question.id,
-    );
-    return {
-      ...question,
-      submissions: questionSubmissions.length,
-    };
-  });
+  const questionsById = new Map(
+    questions.map((question) => {
+      const submissionCount = submissions.filter(
+        (submission) => submission.question_id === question.id,
+      ).length;
+      return [question.id, { ...question, submissions: submissionCount }];
+    }),
+  );
 
+  // Sum calculateScore over each user's own submission rows directly —
+  // no assumption about ordering, contiguity, or how many challenges
+  // exist, unlike the old `for (let i = 1; i < user.progress; i++)` loop
+  // this replaces (that loop assumed chapters 1..progress-1 existed
+  // contiguously, which doesn't hold once challenges are independently
+  // solvable in any order). Mirrors the pattern already used in
+  // src/lib/game/prepareChartData.ts.
   const teams = users
     .map((user) => {
       const userSubmissions = submissions.filter(
         (submission) => submission.user_id === user.id,
       );
       let userScore = 0;
-      for (let i = 1; i < user.progress; i++) {
-        const question = questionsWithSubmissions.filter(
-          (question) => question.no === i,
-        )[0];
-        const submission = userSubmissions.filter(
-          (submission) => submission.question_id === question.id,
-        )[0];
-        if (submission) {
-          const score: number = calculateScore(
-            question.score,
-            submission.position,
-            question.submissions,
-          );
-          userScore += score;
-        }
+      for (const submission of userSubmissions) {
+        const question = questionsById.get(submission.question_id);
+        if (!question) continue;
+        userScore += calculateScore(
+          question.score,
+          submission.position,
+          question.submissions,
+        );
       }
       return {
         ...user,
         score: userScore,
+        solvedCount: userSubmissions.length,
       };
     })
     .sort((a, b) => b.score - a.score);

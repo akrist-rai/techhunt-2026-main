@@ -24,12 +24,15 @@ export default function TopNav({ user }: { user: Payload }) {
 
   const links = [
     { label: "The Hunt", href: "/questions" },
-    { label: "Side Tracks", href: "/questions/bonus" },
     { label: "Scoreboard", href: "/scoreboard" },
     { label: "Resources", href: "/resources" },
     user.role === "admin" && { label: "Users", href: "/admin/users" },
     user.role === "admin" && { label: "Uploads", href: "/admin/uploads" },
     user.role === "admin" && { label: "Questions", href: "/admin/questions" },
+    user.role === "admin" && {
+      label: "Manage Resources",
+      href: "/admin/resources",
+    },
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
@@ -50,8 +53,8 @@ export default function TopNav({ user }: { user: Payload }) {
       <nav className="order-3 flex w-full items-center gap-4 overflow-x-auto pb-1 md:order-2 md:w-auto md:gap-8 md:pb-0">
         {links.map((link) => {
           // Highlight only the single best (longest) match — otherwise a
-          // nested route like /questions/bonus would light up both "Side
-          // Tracks" and the "The Hunt" prefix it also happens to satisfy.
+          // nested route could light up more than one nav link that shares
+          // its prefix.
           const matches = links.filter(
             (l) => pathname === l.href || pathname.startsWith(l.href + "/"),
           );
