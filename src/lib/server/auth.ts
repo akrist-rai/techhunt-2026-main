@@ -12,13 +12,16 @@ export function getAuthSecret() {
   return new TextEncoder().encode(value);
 }
 
-export async function auth() {
+// Verifies a raw session JWT string, independent of where it came from.
+// `auth()` below is the same-origin case (reads it from the httpOnly
+// cookie); the cross-origin challenge-submission API
+// (src/app/api/challenges/submit/route.ts) is the other caller — those
+// requests arrive from one of the 13 separately-hosted challenge sites,
+// which can't see this app's cookie at all (different origin), so the
+// same token instead travels as a query param on the redirect between
+// sites and gets sent back as an `Authorization: Bearer` header.
+export async function verifyAccessToken(jwt: string) {
   const secret = getAuthSecret();
-  const jwt = (await cookies()).get("access_token")?.value;
-
-  if (!jwt) {
-    throw new Error("No token found");
-  }
   try {
     const { payload }: { payload: Payload & { tokenUse?: string } } =
       await jwtVerify(jwt, secret);
@@ -29,6 +32,14 @@ export async function auth() {
   } catch (e) {
     throw new Error(String(e));
   }
+}
+
+export async function auth() {
+  const jwt = (await cookies()).get("access_token")?.value;
+  if (!jwt) {
+    throw new Error("No token found");
+  }
+  return verifyAccessToken(jwt);
 }
 
 export async function generateJWT(payload: Payload) {

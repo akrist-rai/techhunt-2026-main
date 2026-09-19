@@ -1,312 +1,532 @@
 import type { questionTable, assetTable } from "@/drizzle/schema";
+import type { CategorySlug } from "@/config/categories";
 
 type QuestionInsert = typeof questionTable.$inferInsert;
 type AssetSeed = Omit<typeof assetTable.$inferInsert, "question_id">;
 
-export type ChapterSeed = QuestionInsert & { assets: AssetSeed[] };
+export type ChallengeSeed = QuestionInsert & {
+  assets: AssetSeed[];
+  categories: CategorySlug[];
+};
 
-// TechHunt 2026 story content — transcribed directly from
-// `techhunt_2026/TechHunt '25/main story/` (the canonical, currently-drafted
-// narrative), cross-checked against the actual downloaded puzzle assets in
-// `drive-download-20260913T181351Z-1-001/` and the already-built pwn
-// challenge source in `docs/archive/techhunt-2025/`.
+// TechHunt 2026 challenge content — the 13-site architecture described in
+// docs/deployment.md and the organizer's own Notion brief
+// (techhunt/2026/2026/Tech hunt -2026/Main....md), now prefaced by 3
+// beginner-track openers (no: 1-3) added ahead of it: no cyber tooling
+// at all, just looking closely at something and reading (a soundtrack
+// clip to name, a page to view-source, an image's EXIF metadata) — see
+// challenges/01-name-that-game/, 02-view-source/, 03-property-of/. The
+// original 13 shifted from no: 1-13 to no: 4-16 to make room; folder
+// numbers under challenges/ and challenges/sites/ were renamed to match
+// (see DEPLOYMENT.md). Each of the 13 sites teaches one popular,
+// non-niche web-vulnerability class (scaled easy to expert in points)
+// and blends in a secondary discipline.
 //
-// IMPORTANT — a correction made while building this seed: the Notion
-// index's "Flags" list has chapter 10's flag blank and a separate
-// "11. Epicaricacy" entry, which earlier research read as a missing
-// 11th/finale chapter. But chapter 10's own file ("10. The Endless
-// Whisper") ends with an explicit "flag: Epicaricacy" line — that's a
-// mis-numbering in the index, not a real 11th chapter.
+// All 13 sites are BUILT — real SvelteKit + Tailwind apps under
+// techhunt/2026/techhuntttttt/challenges/sites/ (sibling to this repo,
+// both now grouped under techhuntttttt/), each independently exploited
+// by hand and verified against its own built production server (see
+// each site's README.md and ../challenges/DEPLOYMENT.md). None are
+// DEPLOYED yet,
+// though, so every `site_url` below is honestly `null` rather than a
+// fabricated placeholder, following the same "surfaced, never invented"
+// rule the prior seed used for its own undesigned chapters. As each site
+// actually goes live, fill in its real site_url here (and re-run
+// `npm run db:seed`, which upserts by `no` rather than duplicating
+// rows) — `flag` is already the real, verified value for all 13 sites.
+// The 3 new openers are asset-only (no site_url ever needed, same as
+// side-track) — #1's flag is still a TODO (needs the organizer to
+// confirm which game the track actually is; see its README), #2 and #3
+// are already real, verified flags.
 //
-// Chapters 0-10 are the original drafted material. Chapter 8's challenge
-// (robots.txt/noscript, see src/app/(dash)/archive/) and chapters 11-12
-// (the finale — see challenges/11-ten-locks-one-key/ and
-// challenges/12-the-confession/) were designed afterward to close the
-// "thirteen pieces of the truth" promise from the intro: 0 is the
-// prologue, 1-10 are ten collected pieces, 11-12 bring the story to a
-// close. Bonus 901/902 remain separate, non-sequential stubs below.
-export const CHAPTERS: ChapterSeed[] = [
+// Categories ARE real design decisions (not placeholders) — see the
+// architecture plan for why each pairing was chosen.
+export const CHALLENGES: ChallengeSeed[] = [
   {
-    no: 0,
-    title: "Introduction",
+    no: 1,
+    slug: "name-that-game",
+    // Asset-only opener, no site — built:
+    // ../techhuntttttt/challenges/01-name-that-game/ (README + pointer
+    // to ../techhuntttttt/challenges/music/music1.mp3). Listen to the
+    // clip, name the game, flag is the game's name. Flag intentionally
+    // still `null` — the track's own metadata was stripped on purpose
+    // and it genuinely has to be heard, not inspected, so the organizer
+    // needs to confirm the answer before this goes live (see that
+    // folder's TODO).
+    title: "Name That Game",
     question:
-      "Audio Clip 0 (Anaya):\n\n\"I'm Anaya, and if you're hearing this, it means I trusted you enough to share my trail. You may think this is just a game, but the stakes are real. Find the clues I've left, uncover the truth, and expose those who hide in the shadows. Be warned: they will try to stop you. If you can find the 13 pieces of the truth, the bigger picture will be revealed... Find me.\"",
+      "Listen to the soundtrack clip and name the game it's from. Flag: flag{<game_name>} (organizer TODO — see challenges/01-name-that-game/README.md).",
     flag: null,
-    score: 0,
+    score: 50,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["osint"],
     assets: [],
   },
   {
-    no: 1,
-    title: "The Faceless Archive",
-    question:
-      "Audio Clip 1:\n\nIt was late… the archives smelled of dust and forgotten cries. My eyes fell upon a case file. Not the kind you keep neatly labeled — no, this one had no name, no cover, no face. Just a blank shell. But if only I could label it.. find its extension perhaps.\n\nTen years ago, my classmate Anaya vanished. People wrote it off as a ghost story, a whisper swallowed by time. But something about it lingered. A trail. A shadow. And then I found them: thirteen discs. Each one carried fragments of pain, each one a piece of the path she carved before disappearing.\n\nI couldn't let it go. So I followed. I followed across thirteen shadows.",
-    flag: "Paranoia",
-    score: 100,
-    assets: [
-      {
-        name: "the_faceless_archive.gif",
-        url: "/story-assets/01-faceless-archive/the_faceless_archive.gif",
-        type: "image",
-        downloadable: true,
-      },
-    ],
-  },
-  {
     no: 2,
-    title: "Lines between the Lost",
+    slug: "view-source",
+    // Asset-only opener, no site — built:
+    // ../techhuntttttt/challenges/02-view-source/page.html. Flag sits in
+    // an HTML comment; solved with nothing but "View Page Source"
+    // (Ctrl+U), no devtools. Verified by opening the file directly.
+    title: "View Source",
     question:
-      "The picture looks still, but stillness deceives. Nothing about her was ever simple. Every surface hid a trail, every silence concealed a pattern. Places leave scars the way people do — names scattered like fragments, waiting to be connected.\n\nCities. Lines. Paths. You can almost see it when you step back… the outline of a truth no one else bothered to draw.\n\nShe had her favorite places, the quiet corners where the world never asked questions. I made a list of them — each a shadow on the wall. If she was anywhere, it would be in one of those places.",
-    flag: "Lacunae",
-    score: 150,
-    assets: [
-      {
-        name: "lies_between_the_lost.jpg",
-        url: "/story-assets/02-lines-between-the-lost/lies_between_the_lost.jpg",
-        type: "image",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_ahmedabad.txt",
-        url: "/story-assets/02-lines-between-the-lost/2A432B7E8F8543D09055B472687F282E.txt",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_mumbai.txt",
-        url: "/story-assets/02-lines-between-the-lost/4C38180182CA472E80B849A180780F5C.txt",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_kochi.txt",
-        url: "/story-assets/02-lines-between-the-lost/A5BEB4D06E3B40B1A5CEF564A6EF32A4.txt",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_patna.txt",
-        url: "/story-assets/02-lines-between-the-lost/BC2127CDF1694E9BA3BAA690321CFF23.txt",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_rajasthan.txt",
-        url: "/story-assets/02-lines-between-the-lost/C7E8E623C0D9478396986B779B6CDBC5.txt",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_pune.txt",
-        url: "/story-assets/02-lines-between-the-lost/D55D6BF76F184FA98F85379892670F5E.txt",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "coordinates_dubai.txt",
-        url: "/story-assets/02-lines-between-the-lost/FB8CBD7FC59E4600963F81EA471E272E.txt",
-        type: "zip",
-        downloadable: true,
-      },
-    ],
+      "Open page.html and view its source (Ctrl+U / right-click -> View Page Source), not just the rendered page. flag{v13w_s0urce_1s_st1ll_0s1nt}.",
+    flag: "flag{v13w_s0urce_1s_st1ll_0s1nt}",
+    score: 50,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["osint"],
+    assets: [],
   },
   {
     no: 3,
-    title: "Fragments in Static",
+    slug: "property-of",
+    // Asset-only opener, no site — built:
+    // ../techhuntttttt/challenges/03-property-of/badge.jpg. Flag lives
+    // in the image's EXIF ImageDescription field, not anywhere visible
+    // on the image. Verified round-tripping via PIL.Image.getexif() and
+    // independently via `strings badge.jpg`.
+    title: "Property Of",
     question:
-      "I stayed at the station. Files, photographs, dead ends… they consumed me. The clock struck past midnight, and yet, I couldn't leave. My wife called — I didn't answer. The file demanded me. Her face demanded me. Each piece of data looked the same… But when I stepped back, the pattern whispered something more — the answer lies in a place where order is born from switches.\n\nShe couldn't have strayed far. That was never her way. She clung to the familiar, rooted in places that spoke her language. Western streets, foreign crowds — she had no love for them, no trust. Her disdain for that world kept her orbit small. Which meant I only had to search the old circles, the paths she'd already walked, not too far from me. It has to be within Asia.\n\nTell me, do you ever feel a ghost staring at you from the paper you read?\n\n(Physical challenge — a printed sheet is handed out at the venue alongside the downloadable file below.)",
-    flag: "Phantasm",
-    score: 150,
-    assets: [
-      {
-        name: "fragments_in_the_static.txt",
-        url: "/story-assets/03-fragments-in-static/fragments_in_the_static.txt",
-        type: "zip",
-        downloadable: true,
-      },
-    ],
+      "Check badge.jpg's metadata/properties (file info panel, or any free EXIF viewer), not just the picture itself. flag{3x1f_d4t4_1s_publ1c_1nf0}.",
+    flag: "flag{3x1f_d4t4_1s_publ1c_1nf0}",
+    score: 50,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["osint"],
+    assets: [],
   },
   {
     no: 4,
-    title: "Truth In Lies",
+    slug: "notes-api",
+    // Built: ../techhuntttttt/challenges/sites/04-notes-api/ (SvelteKit + Tailwind, not
+    // deployed yet). `site_url` is the "GreenLeaf Notes" themed landing
+    // page — its own "meet the team" section is the actual OSINT clue (a
+    // developer's distinctive handle), leading to a GitHub repo
+    // (../techhuntttttt/challenges/04-notes-api/target-repo/, not yet pushed to a real
+    // GitHub account) whose README documents an IDOR bug and includes
+    // the flag in a pasted repro. This `question` field is
+    // organizer-facing only now — the player never sees hub-rendered
+    // prose for main-track challenges, only whatever's on their own
+    // themed site.
+    title: "First Contact",
     question:
-      "Thirteen. Always thirteen. Thirteen steps in the alley she was last seen. Thirteen fingerprints smudged on glass. Thirteen pills scattered in her friend's drawer. A pattern… or a curse. Sometimes I think the world wanted her gone, and I was chosen to unearth her.\n\nThey said her trail ended somewhere in the East, but trails don't end — they fade, they shift. What I found wasn't her voice, not exactly, but echoes of it — warped, twisted into nonsense. Words that meant nothing until they meant too much. Like someone trying to speak through noise, bending language until it became unrecognizable. Each gap between the sounds felt deliberate — like silence itself was carrying her message.\n\nMaybe that's what she became — a ghost written between lines, hidden where no one looks. I just hope I can still hear her before the silence does.",
-    flag: "Anhedonia",
-    score: 200,
-    assets: [
-      {
-        name: "payload.jsfuck.js — TODO: the writing team's JSFuck payload file hasn't been supplied yet",
-        url: "/story-assets/TODO-not-yet-supplied",
-        type: "url",
-        downloadable: false,
-      },
-    ],
+      "OSINT: GreenLeaf Notes landing page -> 'Devlin quietloom Marsh' -> his notes-api GitHub repo -> README's leaked repro. Flag: flag{1d0r_1s_n3v3r_j5t_th30ry}.",
+    flag: "flag{1d0r_1s_n3v3r_j5t_th30ry}",
+    score: 100,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "osint"],
+    assets: [],
   },
   {
     no: 5,
-    title: "Broken Light Trails",
+    slug: "legacy-login",
+    // Built: ../techhuntttttt/challenges/sites/05-legacy-login/ ("Ironclad CRM"). OSINT clue is
+    // the vendor-credit blurb naming contractor handle "rfalk-dev";
+    // target repo (../techhuntttttt/challenges/05-legacy-login/target-repo/) has a real
+    // ' OR '1'='1' -- bypass, verified against the actual server.js.
+    title: "SQL, Actually",
     question:
-      "The longer I studied her trail, the more certain I felt she had never left. The sounds, the pauses… they belonged here, to streets I knew too well. Not distant. Close.\n\nHer voice circled a place she once loved — where neon lights still hum and machines blink in restless rhythm, swallowing coins and time in equal measure. That place was her kind of chaos — loud enough to hide secrets, bright enough to make them look harmless. If there's a key to her silence, it's buried somewhere in that glow.\n\nShe never spoke straight. Her meaning moved in mirrored steps — one thought hiding behind another, always turning, always folding. And just when I thought I had it, she'd shift the tone — three beats off, like a melody slightly out of sync, enough to make you question what you heard.\n\nIn the quiet between the noise, I found traces — faint, almost invisible. The kind people overlook, tucked where no one bothers to look twice. But that's her way. She leaves her truth in the places most forget to check. And I think… she's still waiting there.\n\n(Physical challenge — arcade-themed printout, key: \"Palimpsest\")",
-    flag: "Oneirophrenia",
-    score: 200,
+      "OSINT: vendor credit -> 'rfalk-dev' GitHub -> ironclad-legacy-auth repo README. Flag: flag{sq1_1nj3ct10n_1s_f0r3v3r}.",
+    flag: "flag{sq1_1nj3ct10n_1s_f0r3v3r}",
+    score: 100,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "osint"],
     assets: [],
   },
   {
     no: 6,
-    title: "The Suffocated Truth",
+    slug: "guestbook",
+    // Built: ../techhuntttttt/challenges/sites/06-guestbook/ ("~pixelwren's homepage"). OSINT
+    // clue names dev handle "0xLoom"; target repo
+    // (../techhuntttttt/challenges/06-guestbook/target-repo/) has a real innerHTML-based
+    // stored-XSS guestbook, verified by reading the source directly.
+    title: "Sign My Book",
     question:
-      "They told me to stop digging. That some truths deserve the mercy of being buried. But I can't. Not when her shadow breathes beneath my skin, whispering through every heartbeat that I'm not done yet.\n\nWhat I found seemed harmless — a shard of memory, weightless, meaningless. But the more I turned it in my hands, the more it unfolded. Layers upon layers, stitched together with lies and silence. Each one came away like dead skin — fragile, bitter, alive for only a moment before it gave way to the next.\n\nAnd the deeper I went, the more I realized it wasn't her I was uncovering — it was me. Every peel, every cut, every truth I clawed free left me smaller. Hollower. I don't know what waits at the final layer… but I'm terrified it might be nothing at all.",
-    flag: "Dissonance",
-    score: 250,
-    assets: [
-      {
-        name: "nested_archive.7z",
-        url: "/story-assets/06-suffocated-truth/nested_archive.7z",
-        type: "zip",
-        downloadable: true,
-      },
-    ],
+      "OSINT: homepage credit -> '0xLoom' GitHub -> guestbook repo README. Flag: flag{st0r3d_xss_str1kes_ag41n}.",
+    flag: "flag{st0r3d_xss_str1kes_ag41n}",
+    score: 100,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "osint"],
+    assets: [],
   },
   {
     no: 7,
-    title: "A Hollow Equation",
+    slug: "mail-prefs",
+    // Built: ../techhuntttttt/challenges/sites/07-mail-prefs/ ("Wavelength"). OSINT clue points
+    // at the show's own GitHub handle for its prefs backend; target repo
+    // (../techhuntttttt/challenges/07-mail-prefs/target-repo/) has a real CSRF-able
+    // unsubscribe endpoint + a working exploit.html PoC, verified live.
+    title: "Set It and Forget It",
     question:
-      "The deeper I dig, the less I find her… and the more I feel myself slipping away.\n\nI thought I was unearthing her secrets, but it's me that's coming apart — layer by layer.\n\nHer traces weren't just hidden. They were arranged — like she wanted to be found, but only by someone willing to lose everything to do it.\n\nEvery clue folds in on itself. Every answer points back to me.\n\nI haven't slept in days. The coffee's gone cold, the walls hum with her silence. Sarah called again — I couldn't answer. The kids' voices on the machine sound like memories from another life.\n\nNine times I thought I was close. Nine times the trail turned, cutting deeper. Maybe she didn't vanish. Maybe she became the spaces between things — the quiet that waits when the screen goes dark.\n\nNow there's one final piece. Not in the files. Not in the noise. Somewhere I have to reach, not search.\n\nThe cursor blinks, waiting — mocking — asking what I'm really trying to find.\n\nWhen I finally uncover what's left… will it be her truth? Or mine?\n\n(last answer: \"nihilism\" — this chapter's own service must be reached, not just downloaded)",
-    flag: "Monomania",
-    score: 250,
-    assets: [
-      {
-        name: "connection info — TODO: infra not deployed for local/dev builds",
-        url: "TBD — this chapter's live service isn't stood up outside the real event infra",
-        type: "url",
-        downloadable: false,
-      },
-    ],
+      "OSINT: 'behind the scenes' blurb -> show's GitHub -> wavelength-prefs repo README. Flag: flag{cr0ss_s1te_r3quests_ar3nt_fr33}.",
+    flag: "flag{cr0ss_s1te_r3quests_ar3nt_fr33}",
+    score: 100,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "osint"],
+    assets: [],
   },
   {
     no: 8,
-    title: "After Laughter Died",
+    slug: "committee-portal",
+    // Built: ../techhuntttttt/challenges/sites/08-committee-portal/ ("Ridgeline Valley
+    // Tech Committee" — /portal, SvelteKit + Tailwind, adapter-node).
+    // Reproduces techincalcommittee-main's real
+    // `password === user.passwordHash` bug. Leaked creds come from the
+    // still-live /api/debug/export-users backup endpoint; any successful
+    // login returns the flag. Shares one deployment with #9 and #11 (same
+    // underlying app + in-memory state, three separate pages/flags).
+    title: "Not Actually Hashed",
     question:
-      "The house doesn't sound the same anymore. No footsteps. No laughter. Just the hum of lights and the ghost of voices that used to wait for me.\n\nSarah left quietly — no door slammed, no goodbye. Just a note on the table, unsigned. Maybe that's what broke me. All my life, I've chased what's hidden behind names, and now I can't stop staring at the ones that aren't there.\n\nI walk old streets again — every locked gate feels like it's waiting for the right whisper. But sometimes, if you knock just right, the walls answer back. She left traces in places neither fully open nor closed — liminal corners where two worlds almost touch. I had to check the thresholds where the builders rest, between the old syntax and the new intelligence.\n\nSarah keeps the kids away now. Says I've lost myself in ghosts. Maybe she's right. But ghosts don't ruin lives — people do. And somewhere, beneath all this static and silence, I can still feel her shadow smiling. Anaya.",
-    flag: "Sonder",
-    score: 250,
-    assets: [
-      {
-        name: "an old listing",
-        url: "/archive/threshold",
-        type: "url",
-        downloadable: false,
-      },
-    ],
+      "Live exploit: GET /api/debug/export-users leaks plaintext creds -> POST /api/login with any of them returns the flag directly. flag{pl41ntext_p4sswords_str1ke_ag41n}.",
+    flag: "flag{pl41ntext_p4sswords_str1ke_ag41n}",
+    score: 175,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "crypto"],
+    assets: [],
   },
   {
     no: 9,
-    title: "When Boundaries Break",
+    slug: "committee-devportal",
+    // Built: same deployment as #8 — /devportal. The signup token is
+    // embedded in /assets/app.bundle.js's config object; POST
+    // /api/register with it returns the flag directly.
+    title: "Not Linked From Anywhere",
     question:
-      "They told me the lines would keep me safe. That boundaries exist for a reason. But lines blur when you stare at them too long, and safety is only a word people use to calm themselves.\n\nShe never respected those lines. She slipped past them in ways I couldn't explain — a name where it didn't belong, a trace hidden inside another. Small things, but they spread. They always spread.\n\nNow I feel it in myself. Thoughts that don't stay where they should. Memories spilling into places they were never meant to touch. I can't tell if I'm following her across those fractures, or if she's been waiting for me on the other side all along.\n\nA binary is waiting for you below — willing to lend you its name, if you can make it stumble the right way. Download it. Run it. Find what it isn't supposed to say.",
-    flag: "Disinhibition",
-    score: 400,
-    assets: [
-      {
-        name: "main",
-        url: "/story-assets/09-when-boundaries-break/main",
-        type: "zip",
-        downloadable: true,
-      },
-    ],
+      "Live exploit: GET /assets/app.bundle.js leaks the signup token -> POST /api/register with it returns the flag directly. flag{f0rc3d_br0ws1ng_p4ys_0ff}.",
+    flag: "flag{f0rc3d_br0ws1ng_p4ys_0ff}",
+    score: 175,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "re"],
+    assets: [],
   },
   {
     no: 10,
-    title: "The Endless Whisper",
+    slug: "techcorp",
+    // Built: ../techhuntttttt/challenges/sites/10-techcorp/ — ported near-verbatim from last
+    // year's real internal_ssrf challenge
+    // (techhunt_2025-main/internal_ssrf), extended with an XOR-encoded
+    // flag in the cloud-metadata response so decoding it is its own
+    // small step. Verified: sitemap.xml -> /dev-panel -> SSRF to
+    // /internal/config leaks the XOR key -> SSRF to 169.254.169.254
+    // leaks the encoded flag -> XOR decode gives flag{ssrf_t0_th3_m3tadata_s3rv1ce}.
+    title: "Enterprise Software",
     question:
-      "I told her the world would know. That I had come looking. That if anything happened to me, her name would burn through every report, every headline. From that day on, her life would be stitched with suspicion — every door a question, every whisper a wound.\n\nBut words fade, and people forget. So I made sure the truth wouldn't depend on me alone. I taught it to repeat itself — cold, exact, unfeeling. It speaks only in patterns, but anyone who listens closely will hear what I meant. Not through words… but through design.\n\nI wanted her to feel the kind of suffering I had learned to carry… to understand it the way I did.",
-    flag: "Epicaricacy",
-    score: 300,
+      "Live exploit: sitemap.xml -> /dev-panel URL tester -> SSRF to /internal/config (leaks XOR key) -> SSRF to 169.254.169.254 (leaks XOR'd flag). flag{ssrf_t0_th3_m3tadata_s3rv1ce}.",
+    flag: "flag{ssrf_t0_th3_m3tadata_s3rv1ce}",
+    score: 175,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "malware"],
     assets: [],
   },
   {
     no: 11,
-    title: "Ten Locks, One Key",
+    slug: "committee-orgchart",
+    // Built: same deployment as #8/#9 — /orgchart. Session tokens are
+    // md5(email) with no other check — combine with the email address
+    // leaked via #8's export endpoint to forge an admin token and read
+    // the unlisted "Admin Ops" club's notes (id 99) without ever knowing
+    // admin's actual password.
+    title: "Everyone's an Editor",
     question:
-      "Ten pieces. I have ten pieces of her now, and each one felt like nothing on its own — a word scrawled where I least expected it, dismissed the moment I found it. But I kept them. All of them. And when I finally laid them out side by side, in the order I found them, I realized I hadn't been collecting scraps. I'd been building a key.\n\nTen words. Ten locks. Read only their first letters, in the order I found them, and you'll have what she actually left me — buried under a language even I almost didn't recognize at first.\n\nWhatever this key opens, I don't think it was meant for me. I think it was meant for whoever came looking after I couldn't anymore.",
-    flag: "Hiraeth",
-    score: 350,
-    assets: [
-      {
-        name: "ciphertext.txt",
-        url: "/story-assets/11-ten-locks-one-key/ciphertext.txt",
-        type: "zip",
-        downloadable: true,
-      },
-    ],
+      "Live exploit: session token = md5(email), no ownership check on GET /api/clubs/:id/notes. Forge admin's token from their (leaked) email, read club id 99. flag{brok3n_acc3ss_c0ntrol_ftw}.",
+    flag: "flag{brok3n_acc3ss_c0ntrol_ftw}",
+    score: 175,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "crypto"],
+    assets: [],
   },
   {
     no: 12,
-    title: "Thirteen Pieces",
+    slug: "netdiag",
+    // Built: ../techhuntttttt/challenges/sites/12-netdiag/. Real command injection via
+    // node:child_process exec() with unsanitized shell interpolation;
+    // the flag only comes from running the sibling flagctl binary
+    // (compiled from flagctl.c) with the right argument, found via
+    // `strings` on the binary (flag itself is XOR-obfuscated, not a
+    // plain string). Verified end to end with curl.
+    title: "Ping Me",
     question:
-      "She told me where to look, in the end. Not in words — in a handshake. A conversation between two machines that thought no one was listening, agreeing on a secret the way she and I once agreed on everything without saying it out loud.\n\nI captured it. All of it. The curve they shook hands over was smaller than either of them realized — small enough that I could walk every point on it myself, by hand, until I found the one number that mattered.\n\nWhat's inside, once you've broken that handshake, isn't a location. It's an admission. Mine, not hers. I have to read it before I can decide whether to keep looking, or to finally stop.\n\nThe capture is attached, along with a page from her notebook. Recover the shared secret. Decrypt what's inside. And when you're done — ask yourself if you were ever finding her, or just finding patterns you wanted to see.",
-    flag: "Apophenia",
-    score: 450,
-    assets: [
-      {
-        name: "chapter12.pcap",
-        url: "/story-assets/12-the-confession/chapter12.pcap",
-        type: "zip",
-        downloadable: true,
-      },
-      {
-        name: "notebook_page.txt",
-        url: "/story-assets/12-the-confession/notebook_page.txt",
-        type: "zip",
-        downloadable: true,
-      },
-    ],
+      "Live exploit: /api/ping shell-injects on `host` -> chain `; ./flagctl --auth-code=1337-h4x` (found via strings on the binary). flag{cmd_1nj3ct10n_m33ts_th3_sh3ll}.",
+    flag: "flag{cmd_1nj3ct10n_m33ts_th3_sh3ll}",
+    score: 275,
+    difficulty: "hard",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "pwn"],
+    assets: [],
   },
   {
-    // A real, final, flag-bearing chapter — not a technical placeholder.
-    // Two reasons it exists: (1) userTable.progress has a foreign key into
-    // questionTable.no, so advancing past chapter 12 needs a chapter 13 to
-    // land on or the final flag submission itself fails; (2) the intro's
-    // "13 pieces of the truth" promise reads most literally as 13
-    // flag-bearing chapters, which 1-13 now are exactly.
     no: 13,
-    title: "What's Left",
+    slug: "config-merge",
+    // Built: ../techhuntttttt/challenges/sites/13-config-merge/. Real prototype pollution via
+    // an unguarded recursive merge; /bundle.js is the RE artifact
+    // spelling out the exact property name (`grantsAdmin`) a hidden
+    // admin check reads. Verified end to end with curl. Note (see
+    // README): pollution is process-global — a real concern for a
+    // shared live deployment with concurrent teams, flagged for the
+    // organizer, not fixed here.
+    title: "Deep Merge",
     question:
-      "The confession didn't name a place. It named a feeling — hers, then mine, layered so close together by the end I couldn't tell where one stopped and the other started.\n\nI never filed a report. There was nothing left to report. She wasn't missing. She'd just finally stopped being findable by someone who only knew how to look for patterns.\n\nI closed the file today. Not because I found her. Because I finally understood I wasn't looking for Anaya anymore. I was looking for a reason to keep looking.\n\nThirteen pieces. Thirteen years, maybe, if I'm honest about when this really started. I'm done chasing shadows down a well of my own making. Whatever this feeling is — the quiet after, the first steady breath in a decade — I think it's the last piece I needed. The word for it is written on the case file's final tab, in her handwriting, like she knew exactly how this would end.\n\nSolace.",
-    flag: "Solace",
-    score: 100,
+      "Live exploit: GET /bundle.js reveals the merge bug + exact check -> POST /api/settings {\"__proto__\":{\"grantsAdmin\":true}} -> GET /api/whoami. flag{prot0_p0llut10n_g0es_gl0b4l}.",
+    flag: "flag{prot0_p0llut10n_g0es_gl0b4l}",
+    score: 275,
+    difficulty: "hard",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "re"],
+    assets: [],
+  },
+  {
+    no: 14,
+    slug: "filedrop",
+    // Built: ../techhuntttttt/challenges/sites/14-filedrop/. Real path traversal via a
+    // query-param filename (not a URL path segment — new URL()
+    // normalizes ".." out of pathname before app code sees it, so the
+    // bug specifically lives on ?name=). Leaks an AES-256-CBC blob whose
+    // key is SHA256 of the site's own printed motto. Verified end to
+    // end with curl + node crypto.
+    title: "Just a PDF",
+    question:
+      "Live exploit: GET /files?name=../private/secret.txt leaks an AES blob; key = SHA256(site's printed motto). flag{p4th_travers4l_pl0s_4_l1ttle_c1pher}.",
+    flag: "flag{p4th_travers4l_pl0s_4_l1ttle_c1pher}",
+    score: 275,
+    difficulty: "hard",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "crypto"],
+    assets: [],
+  },
+  {
+    no: 15,
+    slug: "sso-internal",
+    title: "Not On Any Menu",
+    // Built: ../techhuntttttt/challenges/sites/15-sso-internal/ — standalone site with a JWT
+    // alg:none forgery bug (originally prototyped as the hub's own bonus
+    // "Secret Cookie" mechanic, now fully superseded and removed from
+    // this app in favor of the standalone version). Hidden subdomain —
+    // discoverable via a public certificate-transparency log (crt.sh)
+    // once deployed, not linked from anywhere on the hub or the other 15
+    // sites. Verified end to end: forge {"alg":"none"} + {"role":"admin"},
+    // no signature needed at all.
+    question:
+      "Live exploit: forge a JWT-shaped cookie with header {\"alg\":\"none\"} and payload {\"role\":\"admin\"} — no signature required. flag{alg_n0ne_1s_n0_alg_at_all}.",
+    flag: "flag{alg_n0ne_1s_n0_alg_at_all}",
+    score: 400,
+    difficulty: "expert",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "osint", "crypto"],
+    assets: [],
+  },
+  {
+    no: 16,
+    slug: "the-vault",
+    title: "The Vault",
+    // Built: ../techhuntttttt/challenges/sites/16-the-vault/. Fully self-sufficient and
+    // verified offline: /preview?name=<injection> (unrestricted-upload
+    // site, filename-driven command injection, no prior upload needed)
+    // exfiltrates vault (a fresh ret2win build, lineage:
+    // techhunt_2025-main/buffer_overflow -> this app's own prior
+    // docker/techhunt-shell/challenge/main.c -> this, new function
+    // names/addresses each time) -> nm + a 24-byte-offset return-address
+    // chain (RE: reading the binary for addresses) spells VAULTBREACHED.
+    // The GH-Actions-dispatched tmate SSH path from the architecture
+    // plan §4 is scaffolded (.github/workflows/provision.yml,
+    // Dockerfile) as an OPTIONAL alternate live-shell route — untested,
+    // needs its own GitHub repo/secrets, and the hub-side
+    // verify-dispatch/session-ready endpoints it calls don't exist yet.
+    question:
+      "Live exploit, fully offline: GET /preview?name=<injection> leaks vault.c's binary -> nm for addresses -> ret2win chain spells VAULTBREACHED. flag{VAULTBREACHED}.",
+    flag: "flag{VAULTBREACHED}",
+    score: 400,
+    difficulty: "expert",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["web", "pwn", "re"],
     assets: [],
   },
 ];
 
-// The two "First Fucks" bonus challenges — non-sequential, per the Notion
-// brainstorm doc. Seeded with `no` >= 900, well outside the main sequential
-// range so flagSubmit.ts's progress gate never applies to them — see
-// bonusFlagSubmit.ts, which handles their submissions instead, and
-// src/app/(dash)/questions/bonus/ (not the main Act grid).
-export const BONUS: ChapterSeed[] = [
-  {
-    no: 901,
-    title: "Secret Cookie",
-    question:
-      "A flag is encrypted and stored in an HTTP cookie. Decrypt it — or find a faster way in. Visit the page below to get started.",
-    flag: "Impostor",
-    score: 50,
-    assets: [
-      {
-        name: "secret cookie",
-        url: "/bonus/secret-cookie",
-        type: "url",
-        downloadable: false,
-      },
-    ],
-  },
+// Non-sequential side track — solving these never reveals or blocks
+// anything in the main 16 (3 beginner openers + 13 sites). Seeded with
+// `no` >= 900.
+//
+// 910+ are real artifacts from blackvault-main/range/ (the organizer's
+// own pre-built RE/forensics/crypto/malware training range), copied into
+// challenges/side-track/<slug>/ in this session and independently
+// re-verified (each flag below was reproduced from scratch, not copied
+// from that range's own README on faith). Their ORIGINAL `BV{...}` flag
+// format is kept as-is rather than rebuilt/re-embedded to match this
+// event's `flag{...}` convention — several are compiled binaries or a
+// PNG with bytes appended past IEND, and re-embedding a new flag string
+// would mean recompiling/regenerating the artifact, not just editing
+// text. Noted here explicitly rather than silently shipping mixed
+// formats without comment.
+//
+// Assets are intentionally NOT wired up as URLs yet — upload each real
+// file (paths noted per entry) via /admin/uploads first, then paste the
+// resulting URL into this file's `assets` array, rather than pointing at
+// a path that doesn't exist on this app.
+export const SIDE_TRACK: ChallengeSeed[] = [
   {
     no: 902,
+    slug: "more-terminal",
     title: "More Terminal",
     question:
-      "An nc-accessible service ticks every 5 seconds and closes every open connection on each tick — but it always says something first. Catch what it prints, and keep catching.\n\nLocal dev: nc localhost 9021\nLive event: see docs/challenges/902-more-terminal.md for the deployed host.",
-    flag: "Vigilance",
+      "An nc-accessible service ticks every few seconds and closes every open connection on each tick — but it always says something first. Catch what it prints, and keep catching.\n\nSee docs/challenges/902-more-terminal.md for the deployed host once this is live.",
+    flag: null,
     score: 50,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["pwn"],
+    assets: [],
+  },
+  {
+    no: 910,
+    slug: "crackme-warmup",
+    title: "Crackme Warm-up",
+    // File to upload: challenges/side-track/crackme-warmup/crackme1
+    // (source alongside it for reference). Verified:
+    // `./crackme1 letmein` -> "ACCESS GRANTED". This one's answer is a
+    // plain password, not flag{}-wrapped — that's the artifact's own
+    // design (see crackme1.c's own comment), kept as-is.
+    question:
+      "A small ELF binary wants a specific input — find it (strings, or read .rodata in a disassembler) and pass it as argv[1].",
+    flag: "letmein",
+    score: 50,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["re"],
+    assets: [],
+  },
+  {
+    no: 911,
+    slug: "cold-memory",
+    // File to upload: challenges/side-track/cold-memory/memory-sample.raw
+    // Verified: `strings -n6 memory-sample.raw | grep -Ei
+    // 'svch0st|185\.220|telemetry|exfil'` surfaces an
+    // `exfil>>QlZ7...` line; base64-decoding the part after `>>` gives
+    // the flag directly.
+    title: "Cold Memory",
+    question:
+      "A memory dump has IOCs planted in it. Grep for anything that looks like exfiltrated data, then decode what you find.",
+    flag: "BV{m3m0ry_d0nt_l13}",
+    score: 75,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["re", "malware"],
+    assets: [],
+  },
+  {
+    no: 912,
+    slug: "packed-sample",
+    // File to upload: challenges/side-track/packed-sample/packed.exe
+    // Verified: real UPX-packed ELF (`strings packed.exe | grep UPX`
+    // confirms the packer). The flag string is readable directly via
+    // plain `strings` on this particular sample without even unpacking
+    // it — UPX doesn't guarantee every string stays compressed — but
+    // `upx -d` to a real OEP is still the intended/instructive move
+    // (see blackvault-main/range/README.md §07 for the full unpack
+    // walkthrough).
+    title: "Packed Sample",
+    question:
+      "A real UPX-packed sample is waiting to be unpacked and triaged.",
+    flag: "BV{unp4ck3d_w1th_upx}",
+    score: 75,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["malware"],
+    assets: [],
+  },
+  {
+    no: 913,
+    slug: "ciphertext-drop",
+    // File to upload: challenges/side-track/ciphertext-drop/ciphertexts.txt
+    // Four independently-decodable lines in the same file (caesar+7,
+    // double-base64, XOR 0x42, and simple reversal) — all four verified
+    // by hand, decoding respectively to BV{r0t_and_r0ll},
+    // BV{b4se_st4ck}, BV{x0r_me_42}, and BV{m1rror_m1rror}. The XOR one
+    // is picked as this slot's required answer; the other three are
+    // free bonus practice within the same download, not separately
+    // scored.
+    title: "Ciphertext Drop",
+    question:
+      "A handful of ciphertexts, one line per cipher. Decode the XOR 0x42 one for the flag — the other three are the same idea with different ciphers, yours to practice on for free.",
+    flag: "BV{x0r_me_42}",
+    score: 50,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["crypto"],
+    assets: [],
+  },
+  {
+    no: 914,
+    slug: "stego-carve",
+    // Files to upload: challenges/side-track/stego-carve/photo.png and
+    // carve_me.bin. Verified: `strings photo.png | grep BV` finds
+    // BV{4ft3r_1end} sitting past the PNG's IEND chunk (required
+    // answer). carve_me.bin is a text file with a ZIP appended to it —
+    // `unzip -p carve_me.bin` gives BV{4pp3nd3d_z1p} as a second, bonus
+    // (not separately scored) flag in the same download.
+    title: "Stego & Carving",
+    question:
+      "A PNG that looks perfectly normal isn't done after its IEND chunk. (A second file in this download has a similar trick, worth finding for free but not separately scored.)",
+    flag: "BV{4ft3r_1end}",
+    score: 50,
+    difficulty: "easy",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["re"],
+    assets: [],
+  },
+  {
+    no: 915,
+    slug: "network-forensics",
+    // File to upload: challenges/side-track/network-forensics/capture.pcap
+    // Verified: `strings capture.pcap | grep -E 'MZ|BV\{|DOS mode'`
+    // surfaces an executable's DOS stub carved straight out of the
+    // capture, with BV{c4rv3d_fr0m_http} alongside it. The original
+    // range also has a second, harder DNS-exfil-decode flag
+    // (BV{pcap_dn5_3xf1l} per blackvault-main/range/README.md §09) in
+    // the same file, not independently re-verified here — mention it as
+    // optional bonus content only, don't rely on it being exactly right
+    // until someone re-checks it.
+    title: "Network Forensics",
+    question:
+      "A real packet capture: a beacon, a DNS exfil, and an executable that was never supposed to leave the network in the clear.",
+    flag: "BV{c4rv3d_fr0m_http}",
+    score: 75,
+    difficulty: "medium",
+    site_url: null,
+    unlocks_challenge_id: null,
+    categories: ["malware"],
     assets: [],
   },
 ];

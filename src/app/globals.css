@@ -178,15 +178,18 @@ html {
     --hunt-accent-ink: #367321;
     --hunt-success: #1c7a4d;
     --hunt-danger: #ff6b52;
-    /* One accent chip per story "Act" grouping on the questions page —
-       Act IV intentionally uses the "odd" violet-blue chip since that act
-       is still an undesigned content gap; see story-todo-banner.tsx.
-       arc-4 doubles as on-canvas AND on-paper text (todo/incomplete
-       labels), so it's tuned to clear AA on both white and the canvas. */
-    --hunt-arc-1: #ffd54a;
-    --hunt-arc-2: #ff9152;
-    --hunt-arc-3: #7fd9b0;
-    --hunt-arc-4: #7373e6;
+    /* One accent chip per challenge discipline (src/config/categories.ts),
+       replacing the old four per-Act chips now that challenges are grouped
+       by discipline instead of by position in a linear story. Same
+       lightness range as the old arc-* values on purpose — each one
+       doubles as on-canvas AND on-paper text (category chips, difficulty
+       labels), so they're tuned to clear AA on both white and the canvas. */
+    --hunt-cat-web: #ffd54a;
+    --hunt-cat-pwn: #ff9152;
+    --hunt-cat-osint: #7fd9b0;
+    --hunt-cat-crypto: #7373e6;
+    --hunt-cat-re: #6fb8e0;
+    --hunt-cat-malware: #e3707a;
   }
 }
 

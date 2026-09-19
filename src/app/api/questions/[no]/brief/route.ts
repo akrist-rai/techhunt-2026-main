@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/drizzle";
-import { questionTable, userTable } from "@/drizzle/schema";
+import { questionTable } from "@/drizzle/schema";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/server/auth";
-import { getActForQuestion } from "@/config/acts";
+import { DIFFICULTY_LABEL } from "@/config/categories";
 import { getBriefing } from "@/config/briefings";
 
 // The chapter narrative used to render inline in the question window,
@@ -21,18 +21,10 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
-  let payload;
   try {
-    payload = await auth();
+    await auth();
   } catch {
     return new NextResponse("Unauthorized", { status: 401 });
-  }
-
-  const user = await db.query.userTable.findFirst({
-    where: eq(userTable.id, payload.id),
-  });
-  if (!user || user.progress < no) {
-    return new NextResponse("Not found", { status: 404 });
   }
 
   const question = await db.query.questionTable.findFirst({
@@ -47,7 +39,7 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
-  const act = getActForQuestion(question.no);
+  const difficulty = DIFFICULTY_LABEL[question.difficulty] ?? question.difficulty;
   const briefing = getBriefing(question.no);
   const evidence = question.assets.length
     ? question.assets
@@ -61,7 +53,7 @@ export async function GET(
     : "- No digital attachments recorded for this case.";
   const md = `# ${question.no}. ${question.title}
 
-[ ${act.label} — ${act.title} ] · ${question.score} points
+[ ${difficulty} ] · ${question.score} points
 
 ---
 

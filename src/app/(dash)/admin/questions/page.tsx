@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/server/auth";
-import { getAdminQuestions } from "@/actions/adminQuestions";
+import { getAdminQuestions, getCategories } from "@/actions/adminQuestions";
 import AdminQuestionsClient from "@/components/admin-questions-client";
 
 // Same server-side role guard as /admin/users and /admin/uploads — a
@@ -14,7 +14,12 @@ export default async function AdminQuestionsPage() {
     redirect("/questions");
   }
 
-  const questions = await getAdminQuestions();
+  const [questions, categories] = await Promise.all([
+    getAdminQuestions(),
+    getCategories(),
+  ]);
 
-  return <AdminQuestionsClient initialQuestions={questions} />;
+  return (
+    <AdminQuestionsClient initialQuestions={questions} categories={categories} />
+  );
 }

@@ -3,28 +3,64 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Circle, Plus, Search, Trash2 } from "lucide-react";
 import { WindowFrame } from "@/components/ui/window-frame";
+import { UploadButton } from "@/lib/uploadthing";
 import {
   addAsset,
   createQuestion,
   deleteAsset,
   deleteQuestion,
+  setQuestionCategories,
   updateQuestion,
   type AdminQuestion,
 } from "@/actions/adminQuestions";
 
 const ASSET_TYPES = ["image", "video", "audio", "zip", "pdf", "srt", "url"] as const;
+const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
+
+// Best-effort guess from the uploaded file's extension — the admin can
+// still override the Type dropdown before hitting Add, so this only needs
+// to be right often enough to save a click, not authoritative.
+function guessAssetType(fileName: string): (typeof ASSET_TYPES)[number] {
+  const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return "image";
+  if (["mp4", "mov", "webm", "mkv"].includes(ext)) return "video";
+  if (["mp3", "wav", "ogg", "m4a"].includes(ext)) return "audio";
+  if (ext === "pdf") return "pdf";
+  if (ext === "srt") return "srt";
+  return "zip";
+}
 
 const inputClass =
   "w-full rounded-sm border-2 border-hunt-ink bg-white px-3 py-2 text-sm text-hunt-ink focus:outline-none focus:ring-2 focus:ring-hunt-accent";
 const labelClass =
   "block font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-hunt-ink-muted mb-1";
 
+type Category = { id: string; slug: string; label: string };
+
 type Status = { type: "error" | "success"; text: string } | null;
 
-type Draft = { title: string; question: string; flag: string; score: string };
+type Draft = {
+  title: string;
+  slug: string;
+  question: string;
+  flag: string;
+  score: string;
+  difficulty: (typeof DIFFICULTIES)[number];
+  site_url: string;
+  unlocks_challenge_id: string;
+};
 
 function draftOf(q: AdminQuestion): Draft {
-  return { title: q.title, question: q.question ?? "", flag: q.flag ?? "", score: String(q.score) };
+  return {
+    title: q.title,
+    slug: q.slug,
+    question: q.question ?? "",
+    flag: q.flag ?? "",
+    score: String(q.score),
+    difficulty: q.difficulty as (typeof DIFFICULTIES)[number],
+    site_url: q.site_url ?? "",
+    unlocks_challenge_id: q.unlocks_challenge_id ?? "",
+  };
 }
 
 function StatusLine({ status }: { status: Status }) {
@@ -42,9 +78,44 @@ function StatusLine({ status }: { status: Status }) {
   );
 }
 
+function CategoryCheckboxes({
+  categories,
+  selectedIds,
+  onChange,
+}: {
+  categories: Category[];
+  selectedIds: Set<string>;
+  onChange: (next: Set<string>) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {categories.map((category) => (
+        <label
+          key={category.id}
+          className="flex items-center gap-1.5 font-mono text-xs text-hunt-ink"
+        >
+          <input
+            type="checkbox"
+            checked={selectedIds.has(category.id)}
+            onChange={(e) => {
+              const next = new Set(selectedIds);
+              if (e.target.checked) next.add(category.id);
+              else next.delete(category.id);
+              onChange(next);
+            }}
+          />
+          {category.label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function QuestionEditor({
   question,
   open,
+  categories,
+  otherQuestions,
   onToggleOpen,
   onSaved,
   onDeleted,
@@ -52,6 +123,8 @@ function QuestionEditor({
 }: {
   question: AdminQuestion;
   open: boolean;
+  categories: Category[];
+  otherQuestions: { id: string; no: number; title: string }[];
   onToggleOpen: () => void;
   onSaved: (q: AdminQuestion) => void;
   onDeleted: (id: string) => void;
@@ -59,13 +132,25 @@ function QuestionEditor({
 }) {
   const [baseline, setBaseline] = useState<Draft>(() => draftOf(question));
   const [title, setTitle] = useState(baseline.title);
+  const [slug, setSlug] = useState(baseline.slug);
   const [body, setBody] = useState(baseline.question);
   const [flag, setFlag] = useState(baseline.flag);
   const [score, setScore] = useState(baseline.score);
+  const [difficulty, setDifficulty] = useState(baseline.difficulty);
+  const [siteUrl, setSiteUrl] = useState(baseline.site_url);
+  const [unlocksId, setUnlocksId] = useState(baseline.unlocks_challenge_id);
   const [assets, setAssets] = useState(question.assets);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+
+  const baselineCategoryIds = useMemo(
+    () => new Set(question.questionCategories.map((qc) => qc.category.id)),
+    [question.questionCategories],
+  );
+  const [categoryIds, setCategoryIds] = useState(baselineCategoryIds);
+  const [categoryStatus, setCategoryStatus] = useState<Status>(null);
+  const [savingCategories, setSavingCategories] = useState(false);
 
   const [assetName, setAssetName] = useState("");
   const [assetUrl, setAssetUrl] = useState("");
@@ -75,11 +160,20 @@ function QuestionEditor({
   const [assetStatus, setAssetStatus] = useState<Status>(null);
   const [addingAsset, setAddingAsset] = useState(false);
 
+  const categoriesDirty =
+    categoryIds.size !== baselineCategoryIds.size ||
+    [...categoryIds].some((id) => !baselineCategoryIds.has(id));
+
   const dirty =
     title !== baseline.title ||
+    slug !== baseline.slug ||
     body !== baseline.question ||
     flag !== baseline.flag ||
-    score !== baseline.score;
+    score !== baseline.score ||
+    difficulty !== baseline.difficulty ||
+    siteUrl !== baseline.site_url ||
+    unlocksId !== baseline.unlocks_challenge_id ||
+    categoriesDirty;
 
   useEffect(() => {
     onDirtyChange(question.id, dirty);
@@ -99,19 +193,60 @@ function QuestionEditor({
     try {
       const result = await updateQuestion(question.id, {
         title,
+        slug,
         question: body,
         flag: flag || null,
         score: Number(score),
+        difficulty,
+        site_url: siteUrl || null,
+        unlocks_challenge_id: unlocksId || null,
       });
       if (result?.error) {
         setStatus({ type: "error", text: result.message });
-      } else {
-        setStatus({ type: "success", text: "Saved." });
-        setBaseline({ title, question: body, flag, score });
-        onSaved({ ...question, title, question: body, flag: flag || null, score: Number(score), assets });
+        setSaving(false);
+        return;
       }
+
+      if (categoriesDirty) {
+        setSavingCategories(true);
+        const catResult = await setQuestionCategories(question.id, [
+          ...categoryIds,
+        ]);
+        setSavingCategories(false);
+        if (catResult?.error) {
+          setCategoryStatus({ type: "error", text: catResult.message });
+        }
+      }
+
+      setStatus({ type: "success", text: "Saved." });
+      const nextDraft: Draft = {
+        title,
+        slug,
+        question: body,
+        flag,
+        score,
+        difficulty,
+        site_url: siteUrl,
+        unlocks_challenge_id: unlocksId,
+      };
+      setBaseline(nextDraft);
+      onSaved({
+        ...question,
+        title,
+        slug,
+        question: body,
+        flag: flag || null,
+        score: Number(score),
+        difficulty,
+        site_url: siteUrl || null,
+        unlocks_challenge_id: unlocksId || null,
+        assets,
+        questionCategories: categories
+          .filter((c) => categoryIds.has(c.id))
+          .map((c) => ({ category: c })) as AdminQuestion["questionCategories"],
+      });
     } catch {
-      setStatus({ type: "error", text: "Something went wrong saving this chapter." });
+      setStatus({ type: "error", text: "Something went wrong saving this challenge." });
     } finally {
       setSaving(false);
     }
@@ -125,7 +260,7 @@ function QuestionEditor({
   }
 
   async function handleDelete() {
-    if (!confirm(`Delete chapter ${question.no} — "${question.title}"? This can't be undone.`)) {
+    if (!confirm(`Delete challenge ${question.no} — "${question.title}"? This can't be undone.`)) {
       return;
     }
     setDeleting(true);
@@ -139,7 +274,7 @@ function QuestionEditor({
         onDeleted(question.id);
       }
     } catch {
-      setStatus({ type: "error", text: "Something went wrong deleting this chapter." });
+      setStatus({ type: "error", text: "Something went wrong deleting this challenge." });
       setDeleting(false);
     }
   }
@@ -232,14 +367,25 @@ function QuestionEditor({
           className="border-t-2 border-hunt-ink p-4 space-y-4"
           onKeyDown={handleKeyDown}
         >
-          <div>
-            <label className={labelClass}>Title</label>
-            <input
-              className={inputClass}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={200}
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>Title</label>
+              <input
+                className={inputClass}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={200}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Slug</label>
+              <input
+                className={`${inputClass} font-mono`}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="legacy-login"
+              />
+            </div>
           </div>
 
           <div>
@@ -251,7 +397,7 @@ function QuestionEditor({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className={labelClass}>Flag</label>
               <input
@@ -272,16 +418,83 @@ function QuestionEditor({
                 onChange={(e) => setScore(e.target.value)}
               />
             </div>
+            <div>
+              <label className={labelClass}>Difficulty</label>
+              <select
+                className={inputClass}
+                value={difficulty}
+                onChange={(e) =>
+                  setDifficulty(e.target.value as (typeof DIFFICULTIES)[number])
+                }
+              >
+                {DIFFICULTIES.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>
+                Site URL (the live challenge, if any)
+              </label>
+              <input
+                className={`${inputClass} font-mono`}
+                value={siteUrl}
+                onChange={(e) => setSiteUrl(e.target.value)}
+                placeholder="https://legacy-login.example.com"
+              />
+            </div>
+            <div>
+              <label className={labelClass}>
+                Solving this reveals (optional)
+              </label>
+              <select
+                className={inputClass}
+                value={unlocksId}
+                onChange={(e) => setUnlocksId(e.target.value)}
+              >
+                <option value="">(nothing — independent challenge)</option>
+                {otherQuestions
+                  .filter((q) => q.id !== question.id)
+                  .map((q) => (
+                    <option key={q.id} value={q.id}>
+                      #{q.no} — {q.title}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Categories</label>
+            <CategoryCheckboxes
+              categories={categories}
+              selectedIds={categoryIds}
+              onChange={setCategoryIds}
+            />
+            {categoryStatus && (
+              <div className="mt-1">
+                <StatusLine status={categoryStatus} />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={handleSave}
-              disabled={saving || !dirty}
+              disabled={saving || savingCategories || !dirty}
               className="rounded-full bg-hunt-accent px-5 py-2 text-sm font-bold text-hunt-ink disabled:opacity-50"
             >
-              {saving ? "Saving…" : dirty ? "Save changes" : "Saved"}
+              {saving || savingCategories
+                ? "Saving…"
+                : dirty
+                  ? "Save changes"
+                  : "Saved"}
             </button>
             <span className="hidden font-mono text-[10px] text-hunt-ink-muted sm:inline">
               ⌘/Ctrl + Enter to save
@@ -293,7 +506,7 @@ function QuestionEditor({
               className="flex items-center gap-1.5 text-sm text-hunt-danger hover:underline disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              {deleting ? "Deleting…" : "Delete chapter"}
+              {deleting ? "Deleting…" : "Delete challenge"}
             </button>
             <StatusLine status={status} />
           </div>
@@ -302,6 +515,10 @@ function QuestionEditor({
             <h3 className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-hunt-ink-muted">
               Assets
             </h3>
+            <p className="mb-3 text-xs text-hunt-ink-muted">
+              Upload a file below to fill in the URL automatically, or paste
+              one by hand for an external (non-uploaded) link.
+            </p>
 
             {assets.length > 0 && (
               <div className="mb-3 space-y-1.5">
@@ -340,12 +557,12 @@ function QuestionEditor({
                 />
               </div>
               <div className="min-w-[12rem] flex-[2]">
-                <label className={labelClass}>URL</label>
+                <label className={labelClass}>URL (from uploadthing)</label>
                 <input
                   className={inputClass}
                   value={assetUrl}
                   onChange={(e) => setAssetUrl(e.target.value)}
-                  placeholder="/story-assets/... or https://..."
+                  placeholder="https://...utfs.io/..."
                 />
               </div>
               <div>
@@ -382,6 +599,26 @@ function QuestionEditor({
                 Add
               </button>
             </div>
+            <div className="mt-2 flex items-center gap-3">
+              <UploadButton
+                endpoint="organizerAsset"
+                appearance={{ button: "text-xs px-3 py-1.5" }}
+                onClientUploadComplete={(res) => {
+                  const file = res[0];
+                  if (!file) return;
+                  setAssetUrl(file.ufsUrl);
+                  setAssetType(guessAssetType(file.name));
+                  setAssetName((prev) => prev.trim() || file.name);
+                  setAssetStatus({
+                    type: "success",
+                    text: "Uploaded — review the fields above, then click Add.",
+                  });
+                }}
+                onUploadError={(e) =>
+                  setAssetStatus({ type: "error", text: e.message })
+                }
+              />
+            </div>
             <div className="mt-2">
               <StatusLine status={assetStatus} />
             </div>
@@ -392,19 +629,28 @@ function QuestionEditor({
   );
 }
 
-function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void }) {
+function NewQuestionForm({
+  categories,
+  onCreated,
+}: {
+  categories: Category[];
+  onCreated: (q: AdminQuestion) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [no, setNo] = useState("");
+  const [slug, setSlug] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [flag, setFlag] = useState("");
   const [score, setScore] = useState("100");
+  const [difficulty, setDifficulty] =
+    useState<(typeof DIFFICULTIES)[number]>("easy");
   const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
   async function handleCreate() {
-    if (!no.trim() || !title.trim()) {
-      setStatus({ type: "error", text: "Chapter number and title are required." });
+    if (!no.trim() || !title.trim() || !slug.trim()) {
+      setStatus({ type: "error", text: "Number, title, and slug are required." });
       return;
     }
     setCreating(true);
@@ -412,24 +658,30 @@ function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void 
     try {
       const result = await createQuestion({
         no: Number(no),
+        slug,
         title,
         question: body || null,
         flag: flag || null,
         score: Number(score),
+        difficulty,
+        site_url: null,
+        unlocks_challenge_id: null,
       });
       if (!("question" in result)) {
         setStatus({ type: "error", text: result.message });
       } else {
-        onCreated({ ...result.question, assets: [] });
+        onCreated({ ...result.question, assets: [], questionCategories: [] });
         setNo("");
+        setSlug("");
         setTitle("");
         setBody("");
         setFlag("");
         setScore("100");
+        setDifficulty("easy");
         setOpen(false);
       }
     } catch {
-      setStatus({ type: "error", text: "Something went wrong creating this chapter." });
+      setStatus({ type: "error", text: "Something went wrong creating this challenge." });
     } finally {
       setCreating(false);
     }
@@ -443,13 +695,13 @@ function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void 
         className="flex w-full items-center gap-2 px-4 py-3 font-mono text-sm font-bold text-hunt-ink"
       >
         <Plus className="h-4 w-4" />
-        New chapter
+        New challenge
       </button>
       {open && (
         <div className="border-t-2 border-hunt-ink p-4 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className={labelClass}>Chapter number</label>
+              <label className={labelClass}>Number</label>
               <input
                 className={inputClass}
                 type="number"
@@ -468,10 +720,37 @@ function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void 
                 onChange={(e) => setScore(e.target.value)}
               />
             </div>
+            <div>
+              <label className={labelClass}>Difficulty</label>
+              <select
+                className={inputClass}
+                value={difficulty}
+                onChange={(e) =>
+                  setDifficulty(e.target.value as (typeof DIFFICULTIES)[number])
+                }
+              >
+                {DIFFICULTIES.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-          <div>
-            <label className={labelClass}>Title</label>
-            <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>Title</label>
+              <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} />
+            </div>
+            <div>
+              <label className={labelClass}>Slug</label>
+              <input
+                className={`${inputClass} font-mono`}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="legacy-login"
+              />
+            </div>
           </div>
           <div>
             <label className={labelClass}>Question / story text</label>
@@ -490,6 +769,10 @@ function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void 
               placeholder="(leave blank if not decided yet)"
             />
           </div>
+          <p className="text-xs text-hunt-ink-muted">
+            Categories, site URL, and unlock target can be set once the
+            challenge is created, below.
+          </p>
           <div className="flex items-center gap-4">
             <button
               type="button"
@@ -497,10 +780,15 @@ function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void 
               disabled={creating}
               className="rounded-full bg-hunt-accent px-5 py-2 text-sm font-bold text-hunt-ink disabled:opacity-50"
             >
-              {creating ? "Creating…" : "Create chapter"}
+              {creating ? "Creating…" : "Create challenge"}
             </button>
             <StatusLine status={status} />
           </div>
+          {categories.length === 0 && (
+            <p className="text-xs text-amber-700">
+              No categories are seeded yet — run npm run db:seed.
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -509,8 +797,10 @@ function NewQuestionForm({ onCreated }: { onCreated: (q: AdminQuestion) => void 
 
 export default function AdminQuestionsClient({
   initialQuestions,
+  categories,
 }: {
   initialQuestions: AdminQuestion[];
+  categories: Category[];
 }) {
   const [questions, setQuestions] = useState(initialQuestions);
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
@@ -529,7 +819,7 @@ export default function AdminQuestionsClient({
   }, []);
 
   // Warn before a refresh/navigation-away wipes out any edits sitting in an
-  // expanded (but not yet saved) chapter card.
+  // expanded (but not yet saved) challenge card.
   useEffect(() => {
     if (dirtyIds.size === 0) return;
     function handler(e: BeforeUnloadEvent) {
@@ -547,7 +837,8 @@ export default function AdminQuestionsClient({
       if (!q) return true;
       return (
         String(question.no).includes(q) ||
-        question.title.toLowerCase().includes(q)
+        question.title.toLowerCase().includes(q) ||
+        question.slug.toLowerCase().includes(q)
       );
     });
   }, [questions, search, onlyMissingFlag]);
@@ -600,7 +891,7 @@ export default function AdminQuestionsClient({
   return (
     <div className="w-full text-hunt-foreground p-6 md:p-8">
       <h1 className="font-display font-extrabold text-3xl md:text-4xl text-hunt-foreground max-w-5xl mx-auto mb-6">
-        Manage Questions
+        Manage Challenges
       </h1>
       <WindowFrame
         label="ADMIN.SYS"
@@ -608,12 +899,12 @@ export default function AdminQuestionsClient({
         bodyClassName="text-hunt-ink p-6 md:p-8"
       >
         <p className="text-sm text-hunt-ink-muted mb-2">
-          Edit a chapter&apos;s title, story text, flag, score, or attached
-          assets directly. Changes take effect immediately for every
-          participant.
+          Edit a challenge&apos;s title, story text, flag, score, categories,
+          unlock target, or attached assets directly. Changes take effect
+          immediately for every participant.
         </p>
         <p className="font-mono text-xs text-hunt-ink-muted mb-6">
-          {stats.total} chapter{stats.total === 1 ? "" : "s"} ·{" "}
+          {stats.total} challenge{stats.total === 1 ? "" : "s"} ·{" "}
           {stats.missingFlag} missing a flag · {stats.totalScore} pts total
         </p>
 
@@ -623,7 +914,7 @@ export default function AdminQuestionsClient({
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-hunt-ink-muted" />
               <input
                 className={`${inputClass} pl-8`}
-                placeholder="Search by number or title…"
+                placeholder="Search by number, title, or slug…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -662,13 +953,14 @@ export default function AdminQuestionsClient({
 
         <div className="space-y-3">
           <NewQuestionForm
+            categories={categories}
             onCreated={(q) =>
               setQuestions((prev) => [...prev, q].sort((a, b) => a.no - b.no))
             }
           />
           {filtered.length === 0 && (
             <p className="py-6 text-center font-mono text-sm text-hunt-ink-muted">
-              No chapters match your search.
+              No challenges match your search.
             </p>
           )}
           {filtered.map((q) => (
@@ -676,6 +968,8 @@ export default function AdminQuestionsClient({
               key={q.id}
               question={q}
               open={openIds.has(q.id)}
+              categories={categories}
+              otherQuestions={questions}
               onToggleOpen={() => toggleOpen(q.id)}
               onDirtyChange={handleDirtyChange}
               onSaved={(updated) =>

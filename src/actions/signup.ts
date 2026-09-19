@@ -17,12 +17,30 @@ function escapeHtml(value: string) {
   );
 }
 
-function isValidUser(value: unknown): value is { username: string; email: string; password: string } {
+function isValidUser(
+  value: unknown,
+): value is {
+  username: string;
+  email: string;
+  password: string;
+  github_username?: string;
+} {
   if (!value || typeof value !== "object") return false;
   const user = value as Record<string, unknown>;
-  return ["username", "email", "password"].every(
-    (key) => typeof user[key] === "string" && user[key].trim().length > 0 && user[key].length <= MAX_FIELD_LENGTH,
-  ) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email as string);
+  const hasRequired =
+    ["username", "email", "password"].every(
+      (key) => typeof user[key] === "string" && user[key].trim().length > 0 && user[key].length <= MAX_FIELD_LENGTH,
+    ) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email as string);
+  if (!hasRequired) return false;
+  // Optional — only teams attempting the GH-Actions-delivered SSH
+  // challenge need this attributed.
+  if (user.github_username !== undefined) {
+    return (
+      typeof user.github_username === "string" &&
+      user.github_username.length <= MAX_FIELD_LENGTH
+    );
+  }
+  return true;
 }
 
 async function updateUser(
@@ -30,6 +48,7 @@ async function updateUser(
     username: string;
     email: string;
     password: string;
+    github_username?: string;
   },
   raw_pass: string,
 ) {
@@ -59,6 +78,7 @@ export async function signup(
     username: string;
     email: string;
     password: string;
+    github_username?: string;
   }[],
 ) {
   try {
@@ -121,7 +141,7 @@ const htmlTemplate = (teamName: string, email: string, password: string) => {
                 </div>
                 <div style="background-color: #2a2a2a; padding: 1rem; border-radius: 0.5rem;">
                     <p style="color: #e0e0e0; margin-bottom: 1rem;">Hola! Team ${safeTeamName}👋 TechHunt here...</p>
-                    <p style="color: #e0e0e0; margin-bottom: 1rem;">The first step towards uncovering the mystery of Anaya is actually being able to login!</p>
+                    <p style="color: #e0e0e0; margin-bottom: 1rem;">The first step towards the 13 challenges is actually being able to login!</p>
                     <p style="color: #e0e0e0; margin-bottom: 1rem;">So here are your login credentials fellow hunter...</p>
                     <div style="display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font-size: 0.875rem; font-weight: 500; height: 4rem; padding-left: 1rem; padding-right: 1rem; border: 0.5px solid #bb86fc; color: #ffffff; width: fit-content; border-radius: 0.5rem; text-decoration: none;">
                         <span style="display: inline-flex; color: #ffffff; text-decoration: none; margin: auto; padding: 8px;">Email: ${safeEmail.replace("@", "&#8203;@").replace(".", "&#8203;.")}<br>Pass: ${safePassword}</span>
